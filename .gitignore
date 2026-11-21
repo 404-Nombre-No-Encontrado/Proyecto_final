@@ -1,0 +1,6 @@
+# archivos que genera ModelSim
+work/
+transcript
+vsim.wlf
+*.wlf
+modelsim.ini
