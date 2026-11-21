@@ -1,0 +1,35 @@
+// regs_init.hex : estado inicial documentado del banco de registros
+// una palabra de 32 bits (hex) por registro, del $0 al $31
+
+00000000 // $0  $zero
+00000000 // $1  $at
+00000007 // $2  $v0
+00000007 // $3  $v1
+00000032 // $4  $a0
+FFFFFFF6 // $5  $a1
+00000009 // $6  $a2
+00000000 // $7  $a3
+FFFFFFFF // $8  $t0
+FFFFFFFF // $9  $t1
+FFFFFFFF // $10 $t2
+FFFFFFFF // $11 $t3
+FFFFFFFF // $12 $t4
+FFFFFFFF // $13 $t5
+FFFFFFFF // $14 $t6
+FFFFFFFF // $15 $t7
+0000000A // $16 $s0
+00000014 // $17 $s1
+FFFFFFFB // $18 $s2
+00000003 // $19 $s3
+0F0F0F0F // $20 $s4
+00FF00FF // $21 $s5
+FFFFFFFF // $22 $s6
+00010001 // $23 $s7
+00000020 // $24 $t8
+00000030 // $25 $t9
+CAFEBABE // $26 $k0
+00000000 // $27 $k1
+00000000 // $28 $gp
+00000000 // $29 $sp
+00000000 // $30 $fp
+00000000 // $31 $ra

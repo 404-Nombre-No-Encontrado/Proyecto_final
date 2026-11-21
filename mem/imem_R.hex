@@ -1,0 +1,10 @@
+// imem_R.hex : programa de prueba del formato R (PC = 4 * caso)
+// una instruccion por caso de prueba (codigo maquina en hex)
+
+02114020 // PC=0x00000000  R1: add $t0,$s0,$s1
+02114822 // PC=0x00000004  R2: sub $t1,$s0,$s1
+0253502A // PC=0x00000008  R3: slt $t2,$s2,$s3
+0272582A // PC=0x0000000C  R4: slt $t3,$s3,$s2
+02956025 // PC=0x00000010  R5: or $t4,$s4,$s5
+02956824 // PC=0x00000014  R6: and $t5,$s4,$s5
+02110020 // PC=0x00000018  R7: add $zero,$s0,$s1
