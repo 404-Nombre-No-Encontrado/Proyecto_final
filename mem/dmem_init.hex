@@ -1,0 +1,8 @@
+// dmem_init.hex : estado inicial documentado de la memoria de datos
+// 64 palabras de 32 bits; las que no aparecen valen 0
+// indice de palabra = direccion de byte / 4
+
+@0A
+DEADBEEF // direccion 0x28
+@0B
+11111111 // direccion 0x2C
