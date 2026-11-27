@@ -4,8 +4,8 @@ Proyecto final de Arquitectura de Computadoras - Informática (2026B).
 Datapath monociclo MIPS de 32 bits en Verilog con  13 instrucciones:
 `add, sub, slt, or, and, addi, slti, andi, ori, sw, lw, beq, j`.
 
-- Reporte técnico (web): 
-- Integrantes:
+- Reporte técnico (web): https://mips-monociclo.vercel.app
+- Integrantes: E1 Barajas Valencia Alejandro Jesus (225356578) · E2 Misssael Salvador Ramirez Ruiz (225355857) · E3 Camarillo Amaya Juan Pablo (221097055)
 
 ## Herramienta y dependencias
 
@@ -23,8 +23,13 @@ src/    módulos del datapath (mips_monociclo.v es el módulo superior)
 tb/     testbenches (tb_formato_R.v, tb_formato_I.v, tb_saltos.v) y tb_tareas.vh (tareas comunes)
 mem/    archivos de inicialización: regs_init.hex, dmem_init.hex, imem_R.hex, imem_I.hex, imem_saltos.hex
 sim/    correr.do (compila, simula y agrega las ondas)
-web/    reporte técnico (HTML estático)
+web/    reporte técnico interactivo (HTML/CSS/JS estático), datos, imágenes y logs
 ```
+
+## Reporte web
+
+El reporte está publicado en **https://mips-monociclo.vercel.app** y su código fuente vive en `web/`.
+Incluye el recorrido de las 13 instrucciones, la tabla de los 18 casos, las formas de onda y los logs de simulación en `web/evidencias/`.
 
 ## Cómo reproducir las simulaciones
 
@@ -44,6 +49,10 @@ Cada caso se ejecuta desde el estado inicial documentado (`mem/regs_init.hex` y 
 
 Modo consola (sin ventanas): `vsim -c -do "set tb tb_formato_R; do sim/correr.do; quit -f"`
 
+## Resultados
+
+Los tres testbenches terminaron en PASS: 35/35 comprobaciones en el formato R, 42/42 en el formato I y 13/13 en saltos, para un total de 90/90. Los logs completos están en `web/evidencias/`.
+
 ## Estado inicial 
 
 Ver la sección "Organización de memorias" del reporte web. Resumen: registros `$s0=10`, `$s1=20`, etc. (en `mem/regs_init.hex`),
@@ -51,4 +60,4 @@ Ver la sección "Organización de memorias" del reporte web. Resumen: registros 
 
 ## Uso de IA
 
-Aqui se dicen herramientas utlizadas, propósito, aportes y validación en su página (`web/integrante-N.html`).
+El detalle está en la sección "Declaración de uso de IA" del reporte web. En resumen, se usaron Claude y DeepSeek como apoyo de redacción y consultas puntuales; el diseño, los testbenches y la validación en simulación son trabajo del equipo.

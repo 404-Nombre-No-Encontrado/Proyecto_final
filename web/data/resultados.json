@@ -1,0 +1,331 @@
+{
+  "curso": "Arquitectura de Computadoras / Informática / 2026B",
+  "nota": "Estado y valores observados de cada caso, verificados en los logs de las simulaciones en ModelSim. estado admite \"pendiente\", \"PASS\" o \"FAIL\"; observado admite texto o null.",
+  "actualizado": "2026-11-26",
+  "casos": [
+    {
+      "id": "R1",
+      "formato": "R",
+      "grupo": "R",
+      "instruccion": "add $t0,$s0,$s1",
+      "detalle": "suma con signo",
+      "maquina": "0x02114020",
+      "pc": "0x00000000",
+      "estadoInicial": "$s0 = 10, $s1 = 20",
+      "controles": "1001_0000_0010",
+      "esperado": [
+        "ALU resultado = 0x0000001E",
+        "$t0 (regs[8]) = 0x0000001E",
+        "PC siguiente = 0x00000004"
+      ],
+      "observado": "ALU = 0x0000001E · $t0 = 0x0000001E · PC = 0x00000004",
+      "estado": "PASS"
+    },
+    {
+      "id": "R2",
+      "formato": "R",
+      "grupo": "R",
+      "instruccion": "sub $t1,$s0,$s1",
+      "detalle": "resta, resultado negativo",
+      "maquina": "0x02114822",
+      "pc": "0x00000004",
+      "estadoInicial": "$s0 = 10, $s1 = 20",
+      "controles": "1001_0000_0010",
+      "esperado": [
+        "ALU resultado = 0xFFFFFFF6",
+        "$t1 (regs[9]) = 0xFFFFFFF6",
+        "PC siguiente = 0x00000008"
+      ],
+      "observado": "ALU = 0xFFFFFFF6 · $t1 = 0xFFFFFFF6 · PC = 0x00000008",
+      "estado": "PASS"
+    },
+    {
+      "id": "R3",
+      "formato": "R",
+      "grupo": "R",
+      "instruccion": "slt $t2,$s2,$s3",
+      "detalle": "slt verdadera",
+      "maquina": "0x0253502A",
+      "pc": "0x00000008",
+      "estadoInicial": "$s2 = -5 (0xFFFFFFFB), $s3 = 3",
+      "controles": "1001_0000_0010",
+      "esperado": [
+        "ALU resultado = 0x00000001",
+        "$t2 (regs[10]) = 0x00000001",
+        "PC siguiente = 0x0000000C"
+      ],
+      "observado": "ALU = 0x00000001 · $t2 = 0x00000001 · PC = 0x0000000C",
+      "estado": "PASS"
+    },
+    {
+      "id": "R4",
+      "formato": "R",
+      "grupo": "R",
+      "instruccion": "slt $t3,$s3,$s2",
+      "detalle": "slt falsa (sin signo daría 1)",
+      "maquina": "0x0272582A",
+      "pc": "0x0000000C",
+      "estadoInicial": "$s3 = 3, $s2 = -5 (0xFFFFFFFB)",
+      "controles": "1001_0000_0010",
+      "esperado": [
+        "ALU resultado = 0x00000000",
+        "$t3 (regs[11]) = 0x00000000",
+        "PC siguiente = 0x00000010"
+      ],
+      "observado": "ALU = 0x00000000 · $t3 = 0x00000000 · PC = 0x00000010",
+      "estado": "PASS"
+    },
+    {
+      "id": "R5",
+      "formato": "R",
+      "grupo": "R",
+      "instruccion": "or $t4,$s4,$s5",
+      "detalle": "or",
+      "maquina": "0x02956025",
+      "pc": "0x00000010",
+      "estadoInicial": "$s4 = 0x0F0F0F0F, $s5 = 0x00FF00FF",
+      "controles": "1001_0000_0010",
+      "esperado": [
+        "ALU resultado = 0x0FFF0FFF",
+        "$t4 (regs[12]) = 0x0FFF0FFF",
+        "PC siguiente = 0x00000014"
+      ],
+      "observado": "ALU = 0x0FFF0FFF · $t4 = 0x0FFF0FFF · PC = 0x00000014",
+      "estado": "PASS"
+    },
+    {
+      "id": "R6",
+      "formato": "R",
+      "grupo": "R",
+      "instruccion": "and $t5,$s4,$s5",
+      "detalle": "and",
+      "maquina": "0x02956824",
+      "pc": "0x00000014",
+      "estadoInicial": "$s4 = 0x0F0F0F0F, $s5 = 0x00FF00FF",
+      "controles": "1001_0000_0010",
+      "esperado": [
+        "ALU resultado = 0x000F000F",
+        "$t5 (regs[13]) = 0x000F000F",
+        "PC siguiente = 0x00000018"
+      ],
+      "observado": "ALU = 0x000F000F · $t5 = 0x000F000F · PC = 0x00000018",
+      "estado": "PASS"
+    },
+    {
+      "id": "R7",
+      "formato": "R",
+      "grupo": "R",
+      "instruccion": "add $zero,$s0,$s1",
+      "detalle": "intento de escribir en $zero",
+      "maquina": "0x02110020",
+      "pc": "0x00000018",
+      "estadoInicial": "$s0 = 10, $s1 = 20, $zero = 0",
+      "controles": "1001_0000_0010",
+      "esperado": [
+        "ALU resultado = 0x0000001E",
+        "$zero (regs[0]) = 0x00000000",
+        "PC siguiente = 0x0000001C"
+      ],
+      "observado": "ALU = 0x0000001E · $zero = 0x00000000 · PC = 0x0000001C",
+      "estado": "PASS"
+    },
+    {
+      "id": "I1",
+      "formato": "I",
+      "grupo": "I",
+      "instruccion": "addi $t0,$a0,100",
+      "detalle": "addi con inmediato positivo",
+      "maquina": "0x20880064",
+      "pc": "0x00000000",
+      "estadoInicial": "$a0 = 50",
+      "controles": "0101_0000_1000",
+      "esperado": [
+        "ALU resultado = 0x00000096",
+        "$t0 (regs[8]) = 0x00000096",
+        "PC siguiente = 0x00000004"
+      ],
+      "observado": "ALU = 0x00000096 · $t0 = 0x00000096 · PC = 0x00000004",
+      "estado": "PASS"
+    },
+    {
+      "id": "I2",
+      "formato": "I",
+      "grupo": "I",
+      "instruccion": "addi $t1,$a0,-30",
+      "detalle": "addi con inmediato negativo",
+      "maquina": "0x2089FFE2",
+      "pc": "0x00000004",
+      "estadoInicial": "$a0 = 50",
+      "controles": "0101_0000_1000",
+      "esperado": [
+        "ALU resultado = 0x00000014",
+        "$t1 (regs[9]) = 0x00000014",
+        "PC siguiente = 0x00000008"
+      ],
+      "observado": "ALU = 0x00000014 · $t1 = 0x00000014 · PC = 0x00000008",
+      "estado": "PASS"
+    },
+    {
+      "id": "I3",
+      "formato": "I",
+      "grupo": "I",
+      "instruccion": "slti $t2,$a1,-5",
+      "detalle": "slti verdadera con inmediato negativo",
+      "maquina": "0x28AAFFFB",
+      "pc": "0x00000008",
+      "estadoInicial": "$a1 = -10 (0xFFFFFFF6)",
+      "controles": "0101_0000_1101",
+      "esperado": [
+        "ALU resultado = 0x00000001",
+        "$t2 (regs[10]) = 0x00000001",
+        "PC siguiente = 0x0000000C"
+      ],
+      "observado": "ALU = 0x00000001 · $t2 = 0x00000001 · PC = 0x0000000C",
+      "estado": "PASS"
+    },
+    {
+      "id": "I4",
+      "formato": "I",
+      "grupo": "I",
+      "instruccion": "slti $t3,$a2,5",
+      "detalle": "slti falsa",
+      "maquina": "0x28CB0005",
+      "pc": "0x0000000C",
+      "estadoInicial": "$a2 = 9",
+      "controles": "0101_0000_1101",
+      "esperado": [
+        "ALU resultado = 0x00000000",
+        "$t3 (regs[11]) = 0x00000000",
+        "PC siguiente = 0x00000010"
+      ],
+      "observado": "ALU = 0x00000000 · $t3 = 0x00000000 · PC = 0x00000010",
+      "estado": "PASS"
+    },
+    {
+      "id": "I5",
+      "formato": "I",
+      "grupo": "I",
+      "instruccion": "andi $t4,$s6,0x8001",
+      "detalle": "andi con bit 15 = 1 (extensión con ceros)",
+      "maquina": "0x32CC8001",
+      "pc": "0x00000010",
+      "estadoInicial": "$s6 = 0xFFFFFFFF",
+      "controles": "0101_0000_0011",
+      "esperado": [
+        "ALU resultado = 0x00008001",
+        "$t4 (regs[12]) = 0x00008001",
+        "PC siguiente = 0x00000014"
+      ],
+      "observado": "ALU = 0x00008001 · $t4 = 0x00008001 · PC = 0x00000014",
+      "estado": "PASS"
+    },
+    {
+      "id": "I6",
+      "formato": "I",
+      "grupo": "I",
+      "instruccion": "ori $t5,$s7,0x8000",
+      "detalle": "ori con bit 15 = 1 (extensión con ceros)",
+      "maquina": "0x36ED8000",
+      "pc": "0x00000014",
+      "estadoInicial": "$s7 = 0x00010001",
+      "controles": "0101_0000_0100",
+      "esperado": [
+        "ALU resultado = 0x00018001",
+        "$t5 (regs[13]) = 0x00018001",
+        "PC siguiente = 0x00000018"
+      ],
+      "observado": "ALU = 0x00018001 · $t5 = 0x00018001 · PC = 0x00000018",
+      "estado": "PASS"
+    },
+    {
+      "id": "I7",
+      "formato": "I",
+      "grupo": "I",
+      "instruccion": "lw $t6,8($t8)",
+      "detalle": "lw con desplazamiento positivo",
+      "maquina": "0x8F0E0008",
+      "pc": "0x00000018",
+      "estadoInicial": "$t8 = 0x20, mem[0x28] = 0xDEADBEEF",
+      "controles": "0111_1000_1000",
+      "esperado": [
+        "Direccion (ALU) = $t8 + 8 = 0x00000028",
+        "Dato leido de memoria = 0xDEADBEEF",
+        "$t6 (regs[14]) = 0xDEADBEEF",
+        "PC siguiente = 0x0000001C"
+      ],
+      "observado": "ALU = 0x00000028 · mem = 0xDEADBEEF · $t6 = 0xDEADBEEF · PC = 0x0000001C",
+      "estado": "PASS"
+    },
+    {
+      "id": "I8",
+      "formato": "I",
+      "grupo": "I",
+      "instruccion": "sw $k0,-4($t9)",
+      "detalle": "sw con desplazamiento negativo",
+      "maquina": "0xAF3AFFFC",
+      "pc": "0x0000001C",
+      "estadoInicial": "$t9 = 0x30, $k0 = 0xCAFEBABE, mem[0x2C] = 0x11111111",
+      "controles": "0100_0100_1000",
+      "esperado": [
+        "Direccion (ALU) = $t9 - 4 = 0x0000002C",
+        "Dato a escribir (DR2) = 0xCAFEBABE",
+        "mem[0x2C] (mem[11]) = 0xCAFEBABE",
+        "PC siguiente = 0x00000020"
+      ],
+      "observado": "ALU = 0x0000002C · DR2 = 0xCAFEBABE · mem[0x2C] = 0xCAFEBABE · PC = 0x00000020",
+      "estado": "PASS"
+    },
+    {
+      "id": "B1",
+      "formato": "I",
+      "grupo": "Saltos",
+      "instruccion": "beq $v0,$v1,-3",
+      "detalle": "beq tomado, desplazamiento negativo",
+      "maquina": "0x1043FFFD",
+      "pc": "0x00000020",
+      "estadoInicial": "$v0 = 7, $v1 = 7",
+      "controles": "0000_0010_1001",
+      "esperado": [
+        "ALU resultado ($v0-$v1) = 0x00000000",
+        "Zero = 0x00000001",
+        "PC siguiente (PC+4+4*(-3)) = 0x00000018"
+      ],
+      "observado": "ALU = 0x00000000 · Zero = 1 · PC = 0x00000018",
+      "estado": "PASS"
+    },
+    {
+      "id": "B2",
+      "formato": "I",
+      "grupo": "Saltos",
+      "instruccion": "beq $s0,$s1,2",
+      "detalle": "beq no tomado",
+      "maquina": "0x12110002",
+      "pc": "0x00000030",
+      "estadoInicial": "$s0 = 10, $s1 = 20",
+      "controles": "0000_0010_1001",
+      "esperado": [
+        "ALU resultado ($s0-$s1) = 0xFFFFFFF6",
+        "Zero = 0x00000000",
+        "PC siguiente (PC+4) = 0x00000034"
+      ],
+      "observado": "ALU = 0xFFFFFFF6 · Zero = 0 · PC = 0x00000034",
+      "estado": "PASS"
+    },
+    {
+      "id": "J1",
+      "formato": "J",
+      "grupo": "Saltos",
+      "instruccion": "j 0x0000010",
+      "detalle": "salto j con bits superiores de PC+4 distintos de cero",
+      "maquina": "0x08000010",
+      "pc": "0x10000008",
+      "estadoInicial": "$zero = 0 (sin registros involucrados)",
+      "controles": "0000_0001_0000",
+      "esperado": [
+        "PC siguiente (j) = 0x10000040"
+      ],
+      "observado": "PC = 0x10000040",
+      "estado": "PASS"
+    }
+  ]
+}

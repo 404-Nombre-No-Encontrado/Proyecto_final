@@ -1,0 +1,149 @@
+{
+  "nota": "Metadatos del recorrido interactivo. Los códigos máquina, controles y valores esperados se leen de data/resultados.json para no duplicar datos técnicos.",
+  "instrucciones": [
+    {
+      "id": "add",
+      "nombre": "add",
+      "grupo": "R",
+      "caso": "R1",
+      "flujo": "R",
+      "aluctl": "0010",
+      "destino": "rd = 8 ($t0)",
+      "descripcion": "Suma dos registros y escribe el resultado en rd.",
+      "nota": "R7 prueba además el intento de escribir en $zero."
+    },
+    {
+      "id": "sub",
+      "nombre": "sub",
+      "grupo": "R",
+      "caso": "R2",
+      "flujo": "R",
+      "aluctl": "0110",
+      "destino": "rd = 9 ($t1)",
+      "descripcion": "Resta dos registros y escribe el resultado en rd.",
+      "nota": "R2 produce un resultado negativo (0xFFFFFFF6)."
+    },
+    {
+      "id": "slt",
+      "nombre": "slt",
+      "grupo": "R",
+      "caso": "R3",
+      "flujo": "R",
+      "aluctl": "0111",
+      "destino": "rd = 10 ($t2)",
+      "descripcion": "Compara con signo: rd = 1 si rs < rt, si no 0.",
+      "nota": "R3 es verdadera y R4 es falsa (3 < -5 con signo)."
+    },
+    {
+      "id": "or",
+      "nombre": "or",
+      "grupo": "R",
+      "caso": "R5",
+      "flujo": "R",
+      "aluctl": "0001",
+      "destino": "rd = 12 ($t4)",
+      "descripcion": "OR bit a bit entre dos registros.",
+      "nota": "R5 usa $s4 = 0x0F0F0F0F y $s5 = 0x00FF00FF."
+    },
+    {
+      "id": "and",
+      "nombre": "and",
+      "grupo": "R",
+      "caso": "R6",
+      "flujo": "R",
+      "aluctl": "0000",
+      "destino": "rd = 13 ($t5)",
+      "descripcion": "AND bit a bit entre dos registros.",
+      "nota": "R6 usa los mismos valores que R5 para comparar con el OR."
+    },
+    {
+      "id": "addi",
+      "nombre": "addi",
+      "grupo": "I",
+      "caso": "I1",
+      "flujo": "I-arith",
+      "aluctl": "0010",
+      "destino": "rt = 8 ($t0)",
+      "descripcion": "Suma un registro y un inmediato extendido con signo.",
+      "nota": "I1 usa +100; I2 prueba el inmediato negativo -30."
+    },
+    {
+      "id": "slti",
+      "nombre": "slti",
+      "grupo": "I",
+      "caso": "I3",
+      "flujo": "I-arith",
+      "aluctl": "0111",
+      "destino": "rt = 10 ($t2)",
+      "descripcion": "Compara un registro con un inmediato con signo.",
+      "nota": "I3 es verdadera (-10 < -5); I4 es falsa (9 < 5)."
+    },
+    {
+      "id": "andi",
+      "nombre": "andi",
+      "grupo": "I",
+      "caso": "I5",
+      "flujo": "I-arith",
+      "aluctl": "0000",
+      "destino": "rt = 12 ($t4)",
+      "descripcion": "AND entre un registro y un inmediato extendido con ceros.",
+      "nota": "I5 usa el bit 15 en 1 para comprobar la extensión con ceros."
+    },
+    {
+      "id": "ori",
+      "nombre": "ori",
+      "grupo": "I",
+      "caso": "I6",
+      "flujo": "I-arith",
+      "aluctl": "0001",
+      "destino": "rt = 13 ($t5)",
+      "descripcion": "OR entre un registro y un inmediato extendido con ceros.",
+      "nota": "I6 usa el bit 15 en 1 para comprobar la extensión con ceros."
+    },
+    {
+      "id": "lw",
+      "nombre": "lw",
+      "grupo": "I",
+      "caso": "I7",
+      "flujo": "I-lw",
+      "aluctl": "0010",
+      "destino": "rt = 14 ($t6)",
+      "descripcion": "Carga en rt la palabra de memoria en rs + inmediato.",
+      "nota": "I7 lee mem[0x28] = 0xDEADBEEF."
+    },
+    {
+      "id": "sw",
+      "nombre": "sw",
+      "grupo": "I",
+      "caso": "I8",
+      "flujo": "I-sw",
+      "aluctl": "0010",
+      "destino": null,
+      "descripcion": "Guarda rt en memoria en la dirección rs + inmediato.",
+      "nota": "I8 escribe 0xCAFEBABE en mem[0x2C]."
+    },
+    {
+      "id": "beq",
+      "nombre": "beq",
+      "grupo": "I",
+      "caso": "B1",
+      "flujo": "beq",
+      "aluctl": "0110",
+      "destino": null,
+      "zero": "1",
+      "descripcion": "Salta si rs == rt; el destino es PC + 4 + 4 × inmediato.",
+      "nota": "B1 es beq tomado; B2 prueba beq no tomado."
+    },
+    {
+      "id": "j",
+      "nombre": "j",
+      "grupo": "J",
+      "caso": "J1",
+      "flujo": "j",
+      "aluctl": null,
+      "destino": null,
+      "descripcion": "Salto incondicional: PC = {PC+4[31:28], índice, 00}.",
+      "nota": "J1 usa PC = 0x10000008 para que se vea la concatenación."
+    }
+  ]
+}

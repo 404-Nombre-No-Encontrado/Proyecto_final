@@ -1,0 +1,133 @@
+# //  Questa Altera Starter FPGA Edition-64
+# //  Version 2025.2 linux_x86_64 May 31 2025
+# //
+# // Unpublished work. Copyright 2025 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+cd /home/alejandro/Downloads/repo
+set tb tb_formato_I
+# tb_formato_I
+do sim/correr.do
+# Questa Altera Starter FPGA Edition-64 vlog 2025.2 Compiler 2025.05 May 31 2025
+# Start time: 21:05:55 on Nov 26,2026
+# vlog -reportprogress 300 "+incdir+tb" src/mips_monociclo.v src/banco_registros.v src/sumador32.v src/alu.v src/mem_instrucciones.v src/mux2.v src/extensor.v src/unidad_control.v src/pc_reg.v src/logica_sig_pc.v src/mem_datos.v src/alu_control.v tb/tb_formato_I.v 
+# ** Note: (vlog-220) '/home/alejandro/altera/25.1std/questa_fse/linux_x86_64/../modelsim.ini' is used as the ini file.
+# -- Compiling module mips_monociclo
+# -- Compiling module banco_registros
+# -- Compiling module sumador32
+# -- Compiling module alu
+# -- Compiling module mem_instrucciones
+# -- Compiling module mux2
+# -- Compiling module extensor
+# -- Compiling module unidad_control
+# -- Compiling module pc_reg
+# -- Compiling module logica_sig_pc
+# -- Compiling module mem_datos
+# -- Compiling module alu_control
+# -- Compiling module tb_formato_I
+# 
+# Top level modules:
+# 	tb_formato_I
+# End time: 21:05:56 on Nov 26,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# ** Note: (vsim-220) '/home/alejandro/altera/25.1std/questa_fse/linux_x86_64/../modelsim.ini' is used as the ini file.
+# vsim -voptargs="+acc" work.tb_formato_I 
+# Start time: 21:05:56 on Nov 26,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# ** Warning: (vopt-10908) Some optimizations are turned off because the +acc switch is in effect.
+# ** Note: (vopt-220) '/home/alejandro/altera/25.1std/questa_fse/linux_x86_64/../modelsim.ini' is used as the ini file.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=1.
+# Loading work.tb_formato_I(fast)
+# Loading work.mips_monociclo(fast)
+# Loading work.pc_reg(fast)
+# Loading work.mem_instrucciones(fast)
+# Loading work.unidad_control(fast)
+# Loading work.mux2(fast)
+# Loading work.banco_registros(fast)
+# Loading work.extensor(fast)
+# Loading work.mux2(fast__1)
+# Loading work.alu_control(fast)
+# Loading work.alu(fast)
+# Loading work.mem_datos(fast)
+# Loading work.logica_sig_pc(fast)
+# Loading work.sumador32(fast)
+# 
+# == I1 addi $t0,$a0,100 ==
+#   PC inicial = 00000000
+#   PASS  codigo maquina (instr): obtenido = 20880064 | esperado = 20880064
+#   PASS  controles: obtenido = 010100001000 | esperado = 010100001000
+#   PASS  ALU resultado: obtenido = 00000096 | esperado = 00000096
+#   PASS  $t0 (regs[8]): obtenido = 00000096 | esperado = 00000096
+#   PASS  PC siguiente: obtenido = 00000004 | esperado = 00000004
+# 
+# == I2 addi $t1,$a0,-30 ==
+#   PC inicial = 00000004
+#   PASS  codigo maquina (instr): obtenido = 2089ffe2 | esperado = 2089ffe2
+#   PASS  controles: obtenido = 010100001000 | esperado = 010100001000
+#   PASS  ALU resultado: obtenido = 00000014 | esperado = 00000014
+#   PASS  $t1 (regs[9]): obtenido = 00000014 | esperado = 00000014
+#   PASS  PC siguiente: obtenido = 00000008 | esperado = 00000008
+# 
+# == I3 slti $t2,$a1,-5 ==
+#   PC inicial = 00000008
+#   PASS  codigo maquina (instr): obtenido = 28aafffb | esperado = 28aafffb
+#   PASS  controles: obtenido = 010100001101 | esperado = 010100001101
+#   PASS  ALU resultado: obtenido = 00000001 | esperado = 00000001
+#   PASS  $t2 (regs[10]): obtenido = 00000001 | esperado = 00000001
+#   PASS  PC siguiente: obtenido = 0000000c | esperado = 0000000c
+# 
+# == I4 slti $t3,$a2,5 ==
+#   PC inicial = 0000000c
+#   PASS  codigo maquina (instr): obtenido = 28cb0005 | esperado = 28cb0005
+#   PASS  controles: obtenido = 010100001101 | esperado = 010100001101
+#   PASS  ALU resultado: obtenido = 00000000 | esperado = 00000000
+#   PASS  $t3 (regs[11]): obtenido = 00000000 | esperado = 00000000
+#   PASS  PC siguiente: obtenido = 00000010 | esperado = 00000010
+# 
+# == I5 andi $t4,$s6,0x8001 ==
+#   PC inicial = 00000010
+#   PASS  codigo maquina (instr): obtenido = 32cc8001 | esperado = 32cc8001
+#   PASS  controles: obtenido = 010100000011 | esperado = 010100000011
+#   PASS  ALU resultado: obtenido = 00008001 | esperado = 00008001
+#   PASS  $t4 (regs[12]): obtenido = 00008001 | esperado = 00008001
+#   PASS  PC siguiente: obtenido = 00000014 | esperado = 00000014
+# 
+# == I6 ori $t5,$s7,0x8000 ==
+#   PC inicial = 00000014
+#   PASS  codigo maquina (instr): obtenido = 36ed8000 | esperado = 36ed8000
+#   PASS  controles: obtenido = 010100000100 | esperado = 010100000100
+#   PASS  ALU resultado: obtenido = 00018001 | esperado = 00018001
+#   PASS  $t5 (regs[13]): obtenido = 00018001 | esperado = 00018001
+#   PASS  PC siguiente: obtenido = 00000018 | esperado = 00000018
+# 
+# == I7 lw $t6,8($t8) ==
+#   PC inicial = 00000018
+#   PASS  codigo maquina (instr): obtenido = 8f0e0008 | esperado = 8f0e0008
+#   PASS  controles: obtenido = 011110001000 | esperado = 011110001000
+#   PASS  Direccion (ALU) = $t8 + 8: obtenido = 00000028 | esperado = 00000028
+#   PASS  Dato leido de memoria: obtenido = deadbeef | esperado = deadbeef
+#   PASS  $t6 (regs[14]): obtenido = deadbeef | esperado = deadbeef
+#   PASS  PC siguiente: obtenido = 0000001c | esperado = 0000001c
+# 
+# == I8 sw $k0,-4($t9) ==
+#   PC inicial = 0000001c
+#   PASS  codigo maquina (instr): obtenido = af3afffc | esperado = af3afffc
+#   PASS  controles: obtenido = 010001001000 | esperado = 010001001000
+#   PASS  Direccion (ALU) = $t9 - 4: obtenido = 0000002c | esperado = 0000002c
+#   PASS  Dato a escribir (DR2): obtenido = cafebabe | esperado = cafebabe
+#   PASS  mem[0x2C] (mem[11]): obtenido = cafebabe | esperado = cafebabe
+#   PASS  PC siguiente: obtenido = 00000020 | esperado = 00000020
+# 
+# Resumen: 42 de 42 comprobaciones PASS
+# TODAS LAS PRUEBAS PASARON
+# ** Note: $stop    : tb/tb_formato_I.v(102)
+#    Time: 86 ns  Iteration: 0  Instance: /tb_formato_I
+# Break in Module tb_formato_I at tb/tb_formato_I.v line 102

@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Reporte técnico interactivo del datapath monociclo MIPS de 32 bits en Verilog: módulos, controles, recorrido de las 13 instrucciones y pruebas.">
+<title>Datapath monociclo MIPS · Reporte técnico</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2311130b'/%3E%3Cpath d='M0 0h64v46L46 64H0z' fill='%23d8f75a'/%3E%3Ctext x='30' y='42' font-family='monospace' font-size='30' font-weight='700' fill='%2311130b' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#11130b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261126b">
+<script src="app.js?v=20261126b" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Abrir índice" aria-controls="sidebar" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Índice</span>
+    </button>
+    <a class="brand" href="#inicio">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span><strong>MIPS monociclo</strong><small>Reporte técnico · 32 bits</small></span>
+    </a>
+    <div class="top-actions">
+      <span class="course-tag">2026B</span>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Cambiar tema">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <span class="theme-label" id="themeLabel">Auto</span>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+</header>
+
+<div class="backdrop" id="backdrop" hidden></div>
+
+<aside class="sidebar" id="sidebar" aria-label="Índice del reporte">
+  <div class="sidebar-inner">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <label class="sr-only" for="tocSearch">Buscar en el índice</label>
+      <input id="tocSearch" type="search" placeholder="Buscar sección…" autocomplete="off">
+    </div>
+
+    <nav id="toc" aria-label="Secciones">
+      <p class="toc-group">Empezar</p>
+      <a href="#inicio">Resumen</a>
+      <a href="#integrantes">Integrantes</a>
+      <a href="#objetivo">Objetivo</a>
+
+      <p class="toc-group">Diseño</p>
+      <a href="#diagrama">Diagrama</a>
+      <a href="#recorrido">Recorrido interactivo</a>
+      <a href="#modulos">Módulos y controles</a>
+      <a href="#opcode">Opcode / funct</a>
+      <a href="#instrucciones">Instrucciones</a>
+      <a href="#memorias">Organización de memorias</a>
+
+      <p class="toc-group">Evidencias</p>
+      <a href="#pruebas">Pruebas y evidencias</a>
+      <a href="#problemas">Problemas y soluciones</a>
+
+      <p class="toc-group">Equipo</p>
+      <a href="#equipo">Perfiles</a>
+      <a href="#conclusiones">Conclusiones</a>
+      <a href="#ia">Declaración de IA</a>
+
+      <p class="toc-group">Cierre</p>
+      <a href="#reproducir">Reproducir simulaciones</a>
+      <a href="#referencias">Referencias</a>
+      <a href="#repositorio">Repositorio</a>
+      <p class="toc-empty" id="tocEmpty" hidden>Sin coincidencias.</p>
+    </nav>
+
+    <div class="sidebar-foot">
+      <p class="tiny">Arquitectura de Computadoras<br>Informática · 2026B</p>
+      <p class="tiny">Código del proyecto: <a href="https://github.com/404-Nombre-No-Encontrado/Proyecto_final" target="_blank" rel="noopener">404-Nombre-No-Encontrado/Proyecto_final</a></p>
+      <p class="tiny">Sitio publicado: <a href="https://mips-monociclo.vercel.app" target="_blank" rel="noopener">mips-monociclo.vercel.app</a></p>
+    </div>
+  </div>
+</aside>
+
+<main id="contenido" tabindex="-1">
+  <section class="section hero" id="inicio" aria-labelledby="inicio-title">
+    <div class="hero-top">
+      <div class="hero-copy">
+        <div class="course-line">
+          <span>Proyecto final</span><span class="dot" aria-hidden="true"></span>
+          <span>Arquitectura de Computadoras / Informática / 2026B</span><span class="dot" aria-hidden="true"></span>
+          <span>Verilog + ModelSim</span>
+        </div>
+        <h1 id="inicio-title">Datapath monociclo <span>MIPS de 32 bits</span></h1>
+        <p class="lead">Un recorrido visual por el diseño, las señales de control y la ejecución de las 13 instrucciones obligatorias. Todo el contenido técnico sale del reporte, de los testbenches y de los logs de simulación del equipo.</p>
+
+        <div class="hero-actions">
+          <a class="btn primary" href="#recorrido">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            Iniciar recorrido
+          </a>
+          <a class="btn" href="#pruebas">Ver pruebas y evidencias</a>
+          <a class="btn ghost" href="img/datapath.svg" download="datapath-original.svg">Descargar diagrama original</a>
+        </div>
+      </div>
+
+      <aside class="hero-panel" aria-label="Ciclo de ejecución de una instrucción">
+        <div class="hp-top"><span>Ciclo de instrucción</span><span class="hp-live"><i aria-hidden="true"></i>13 instrucciones</span></div>
+        <ol class="hp-steps">
+          <li><span class="hp-n">01</span><div><b>Fetch</b><small>PC → mem_instrucciones</small></div></li>
+          <li><span class="hp-n">02</span><div><b>Decode</b><small>banco_registros + unidad_control</small></div></li>
+          <li><span class="hp-n">03</span><div><b>Execute</b><small>ALU / cálculo de dirección</small></div></li>
+          <li><span class="hp-n">04</span><div><b>Memory</b><small>lw · sw</small></div></li>
+          <li><span class="hp-n">05</span><div><b>Writeback</b><small>banco_registros</small></div></li>
+        </ol>
+        <div class="hp-foot"><code>add $t0,$s0,$s1</code><span>0x02114020</span></div>
+      </aside>
+    </div>
+
+    <div class="stats" aria-label="Cifras del proyecto">
+      <div class="stat"><b>13</b><span>instrucciones obligatorias</span></div>
+      <div class="stat"><b>3</b><span>formatos: R, I y J</span></div>
+      <div class="stat"><b>18</b><span>casos de prueba documentados</span></div>
+      <div class="stat"><b>64 × 32</b><span>palabras en cada memoria</span></div>
+    </div>
+
+    <div class="hero-grid">
+      <div class="card">
+        <h3>Qué es el proyecto</h3>
+        <p>Implementación en Verilog del datapath monociclo MIPS de 32 bits visto en clase, con simulación en ModelSim para demostrar la ejecución de las 13 instrucciones y observar el recorrido de los datos y las señales de control.</p>
+      </div>
+      <div class="card">
+        <h3>Las 13 instrucciones</h3>
+        <div class="chips" aria-label="Instrucciones implementadas">
+          <span class="chip r">add</span><span class="chip r">sub</span><span class="chip r">slt</span><span class="chip r">or</span><span class="chip r">and</span>
+          <span class="chip i">addi</span><span class="chip i">slti</span><span class="chip i">andi</span><span class="chip i">ori</span><span class="chip i">lw</span><span class="chip i">sw</span><span class="chip i">beq</span>
+          <span class="chip j">j</span>
+        </div>
+        <p class="small muted">5 tipo R · 7 tipo I · 1 tipo J</p>
+      </div>
+      <div class="card soft">
+        <h3>Equipo</h3>
+        <div class="team-mini">
+          <div class="member"><b>E1 · 225356578</b><span>Barajas Valencia Alejandro Jesus</span></div>
+          <div class="member"><b>E2 · 225355857</b><span>Misssael Salvador Ramirez Ruiz</span></div>
+          <div class="member"><b>E3 · 221097055</b><span>Camarillo Amaya Juan Pablo</span></div>
+        </div>
+        <p class="small muted"><a href="#equipo">Ver perfiles y aportaciones</a></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span class="tk-set">
+        <span>R · add sub slt or and</span><span class="tk-sep">◆</span>
+        <span>I · addi slti andi ori lw sw beq</span><span class="tk-sep">◆</span>
+        <span>J · j</span><span class="tk-sep">◆</span>
+        <span>32 bits</span><span class="tk-sep">◆</span>
+        <span>Monociclo</span><span class="tk-sep">◆</span>
+        <span>Verilog + ModelSim</span><span class="tk-sep">◆</span>
+        <span>18 casos</span><span class="tk-sep">◆</span>
+      </span>
+      <span class="tk-set">
+        <span>R · add sub slt or and</span><span class="tk-sep">◆</span>
+        <span>I · addi slti andi ori lw sw beq</span><span class="tk-sep">◆</span>
+        <span>J · j</span><span class="tk-sep">◆</span>
+        <span>32 bits</span><span class="tk-sep">◆</span>
+        <span>Monociclo</span><span class="tk-sep">◆</span>
+        <span>Verilog + ModelSim</span><span class="tk-sep">◆</span>
+        <span>18 casos</span><span class="tk-sep">◆</span>
+      </span>
+    </div>
+  </div>
+
+  <section class="section" id="integrantes" aria-labelledby="integrantes-title">
+    <div class="section-head">
+      <p class="eyebrow">Equipo</p>
+      <h2 id="integrantes-title">Integrantes</h2>
+      <p class="lead">Tres integrantes con módulos, testbenches y una página individual. Cada uno se identifica con su código de estudiante y defiende una parte del datapath.</p>
+    </div>
+    <div class="table-wrap mid" tabindex="0" role="region" aria-label="Tabla de integrantes">
+      <table>
+        <caption>Reparto de responsabilidades documentado en el reporte original.</caption>
+        <thead><tr><th scope="col">Integrante</th><th scope="col">Nombre</th><th scope="col">Código</th><th scope="col">Parte principal</th><th scope="col">Perfil</th></tr></thead>
+        <tbody>
+          <tr><td><b>E1</b></td><td>Barajas Valencia Alejandro Jesus</td><td><code>225356578</code></td><td>PC, memoria de instrucciones, siguiente PC, pruebas de beq y j</td><td><a href="#equipo-1">ver</a></td></tr>
+          <tr><td><b>E2</b></td><td>Misssael Salvador Ramirez Ruiz</td><td><code>225355857</code></td><td>Banco de registros, extensor, ALU, control de ALU, pruebas tipo R</td><td><a href="#equipo-2">ver</a></td></tr>
+          <tr><td><b>E3</b></td><td>Camarillo Amaya Juan Pablo</td><td><code>221097055</code></td><td>Unidad de control, memoria de datos, módulo superior, pruebas tipo I</td><td><a href="#equipo-3">ver</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="objetivo" aria-labelledby="objetivo-title">
+    <div class="section-head">
+      <p class="eyebrow">Alcance</p>
+      <h2 id="objetivo-title">Objetivo</h2>
+      <p class="lead">Implementar en Verilog el datapath monociclo MIPS de 32 bits visto en clase y demostrar por simulación en ModelSim la ejecución de las 13 instrucciones obligatorias (<code>add, sub, slt, or, and, addi, slti, andi, ori, sw, lw, beq, j</code>), mostrando el recorrido de los datos y las señales de control.</p>
+    </div>
+    <div class="hero-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="card"><h3>Diseño</h3><p class="small">Datapath monociclo con PC, memoria de instrucciones, banco de registros, extensor, ALU, memoria de datos, multiplexores y lógica del siguiente PC.</p></div>
+      <div class="card"><h3>Verificación</h3><p class="small">Tres testbenches: <code>tb_formato_R</code>, <code>tb_formato_I</code> y <code>tb_saltos</code>, con 18 casos documentados y líneas PASS/FAIL en consola.</p></div>
+      <div class="card"><h3>Evidencia</h3><p class="small">Formas de onda de los casos representativos y recorridos completos de un formato R, uno I y uno J. Las capturas y los logs de las tres simulaciones están incluidos en este reporte.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="diagrama" aria-labelledby="diagrama-title">
+    <div class="section-head">
+      <p class="eyebrow">Diseño</p>
+      <h2 id="diagrama-title">Diagrama del datapath</h2>
+      <p class="lead">Diagrama redibujado con ids por módulo y por bus para el recorrido interactivo. Las líneas continuas son datos; las punteadas, señales de control. Cada conexión indica su ancho de bus.</p>
+    </div>
+
+    <div class="diagram-meta">
+      <span class="legend"><span class="swatch" aria-hidden="true"></span> datos</span>
+      <span class="legend"><span class="swatch dash" aria-hidden="true"></span> control</span>
+      <span class="legend"><span class="swatch hl" aria-hidden="true"></span> resaltado del paso</span>
+      <span class="muted">El diagrama se puede desplazar horizontalmente.</span>
+    </div>
+
+    <div class="diagram-shell" tabindex="0" role="region" aria-label="Diagrama del datapath monociclo MIPS, desplazable">
+      <svg class="dp" id="dpSvg" viewBox="0 0 1240 800" role="img" aria-labelledby="dpTitle dpDesc">
+        <title id="dpTitle">Diagrama del datapath monociclo MIPS de 32 bits</title>
+        <desc id="dpDesc">PC, memoria de instrucciones, banco de registros, extensor, ALU, memoria de datos, multiplexores, unidad de control y lógica del siguiente PC. Las líneas continuas son buses de datos con su ancho y las punteadas son señales de control.</desc>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--dp-wire)"/></marker>
+          <marker id="arrowHl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--dp-hl)"/></marker>
+        </defs>
+
+        <!-- Buses de datos -->
+        <g class="busg" id="bus-pc-imem"><path class="wire" d="M150 535 H210"/><text class="lbl" x="154" y="527">pc [31:0]</text></g>
+        <g class="busg" id="bus-pc-pc4"><path class="wire" d="M30 535 H18 V62 H30"/><text class="lbl" x="14" y="300" transform="rotate(-90 14 300)">pc [31:0]</text></g>
+        <g class="busg" id="bus-pc4-logica">
+          <path class="wire" d="M180 62 H210 V100 H240"/>
+          <path class="wire" d="M200 62 V105 H70 V120"/>
+          <circle class="dot" cx="200" cy="62" r="2.5"/>
+          <text class="lbl" x="184" y="54">PC+4 [31:0]</text>
+        </g>
+        <g class="busg" id="bus-beq-logica">
+          <path class="wire" d="M180 152 H240"/>
+          <text class="lbl" x="184" y="132">destino beq</text>
+          <text class="lbl" x="184" y="143">[31:0]</text>
+        </g>
+        <g class="busg" id="bus-inm-beq"><path class="wire" d="M600 685 V760 H185 V200 H130 V184"/><circle class="dot" cx="600" cy="685" r="2.5"/><text class="lbl" x="400" y="752">inm_ext × 4 [31:0]</text></g>
+        <g class="busg" id="bus-pcsig-pc"><path class="wire" d="M350 160 H390 V450 H195 V555 H150"/><text class="lbl" x="300" y="442">pc_sig [31:0]</text></g>
+        <g class="busg" id="bus-instr-rf">
+          <path class="wire" d="M380 530 H430"/>
+          <text class="lbl" x="384" y="510">instr</text>
+          <text class="lbl" x="384" y="521">[31:0]</text>
+        </g>
+        <g class="busg" id="bus-opcode"><path class="wire" d="M420 530 V160"/><circle class="dot" cx="420" cy="530" r="2.5"/><text class="lbl" x="426" y="340" transform="rotate(-90 426 340)">opcode [5:0]</text></g>
+        <g class="busg" id="bus-index"><path class="wire" d="M300 485 V250"/><text class="lbl" x="306" y="400" transform="rotate(-90 306 400)">indice [25:0]</text></g>
+        <g class="busg" id="bus-inm"><path class="wire" d="M250 575 V685 H430"/><text class="lbl" x="256" y="640" transform="rotate(-90 256 640)">inm [15:0]</text></g>
+        <g class="busg" id="bus-dr1"><path class="wire" d="M610 510 H670"/><text class="lbl" x="614" y="502">DR1 [31:0]</text></g>
+        <g class="busg" id="bus-dr2"><path class="wire" d="M610 575 H630 V680 H650"/><text class="lbl" x="636" y="630" transform="rotate(-90 636 630)">DR2 [31:0]</text></g>
+        <g class="busg" id="bus-inmext">
+          <path class="wire" d="M580 685 H620 V705 H650"/>
+          <text class="lbl" x="584" y="666">inm_ext</text>
+          <text class="lbl" x="584" y="676">[31:0]</text>
+        </g>
+        <g class="busg" id="bus-balu"><path class="wire" d="M720 685 H740 V590"/><text class="lbl" x="746" y="640" transform="rotate(-90 746 640)">B [31:0]</text></g>
+        <g class="busg" id="bus-alu-dmem">
+          <path class="wire" d="M810 545 H870"/>
+          <text class="lbl" x="814" y="525">dirección</text>
+          <text class="lbl" x="814" y="535">[31:0]</text>
+        </g>
+        <g class="busg" id="bus-dmem-mux"><path class="wire" d="M1040 520 H1090"/><text class="lbl" x="1050" y="488">datos [31:0]</text></g>
+        <g class="busg" id="bus-alu-mux"><path class="wire" d="M840 545 V640 H1070 V570 H1090"/><circle class="dot" cx="840" cy="545" r="2.5"/><text class="lbl" x="1000" y="652">Resultado ALU [31:0]</text></g>
+        <g class="busg" id="bus-wb"><path class="wire" d="M1160 545 H1200 V630 H550 V620"/><text class="lbl" x="900" y="622">dato_escritura [31:0]</text></g>
+
+        <!-- Buses de control -->
+        <g class="busg ctrl" id="bus-ctrl">
+          <path class="wire noarrow" d="M500 160 V360 H1160"/>
+          <path class="wire" d="M520 360 V470"/>
+          <path class="wire" d="M955 360 V500"/>
+          <path class="wire" d="M1125 360 V500"/>
+          <text class="lbl" x="640" y="352">bus de control</text>
+          <text class="lbl" x="524" y="388">RegWrite · RegDst</text>
+          <text class="lbl" x="958" y="388">MemRead · MemWrite</text>
+          <text class="lbl" x="1128" y="388">MemtoReg</text>
+        </g>
+        <g class="busg ctrl" id="bus-branchjump"><path class="wire" d="M400 80 H350"/><text class="lbl" x="376" y="72">B/J</text></g>
+        <g class="busg ctrl" id="bus-aluop"><path class="wire" d="M600 90 H670"/><text class="lbl" x="604" y="82">ALUOp + funct</text></g>
+        <g class="busg ctrl" id="bus-aluctl"><path class="wire" d="M765 140 V180 H410 V440 H740 V500"/><text class="lbl" x="402" y="300" transform="rotate(-90 402 300)">ALUCtl [3:0]</text></g>
+        <g class="busg ctrl" id="bus-zero"><path class="wire" d="M670 520 H640 V460 H400 V240 H350"/><text class="lbl" x="392" y="400" transform="rotate(-90 392 400)">Zero [1]</text></g>
+
+        <!-- Módulos -->
+        <g class="mod" id="mod-pc">
+          <rect class="box" x="30" y="500" width="120" height="70" rx="10"/>
+          <text class="name" x="90" y="528" text-anchor="middle">pc_reg</text>
+          <text class="sub" x="90" y="546" text-anchor="middle">PC</text>
+        </g>
+        <g class="mod" id="mod-pc4">
+          <rect class="box" x="30" y="30" width="150" height="64" rx="10"/>
+          <text class="name" x="105" y="54" text-anchor="middle">sumador32</text>
+          <text class="sub" x="105" y="72" text-anchor="middle">PC + 4</text>
+        </g>
+        <g class="mod" id="mod-beq">
+          <rect class="box" x="30" y="120" width="150" height="64" rx="10"/>
+          <text class="name" x="105" y="144" text-anchor="middle">sumador32</text>
+          <text class="sub" x="105" y="162" text-anchor="middle">destino beq</text>
+        </g>
+        <g class="mod" id="mod-logica">
+          <rect class="box" x="240" y="70" width="110" height="180" rx="10"/>
+          <text class="name" x="295" y="90" text-anchor="middle">logica_sig_pc</text>
+          <text class="sub" x="295" y="106" text-anchor="middle">MUX 3:1</text>
+          <text class="pin" x="346" y="234" text-anchor="end">Branch &amp; Zero</text>
+        </g>
+        <g class="mod" id="mod-imem">
+          <rect class="box" x="210" y="485" width="170" height="90" rx="10"/>
+          <text class="name" x="295" y="512" text-anchor="middle">mem_instrucciones</text>
+          <text class="sub" x="295" y="530" text-anchor="middle">64 × 32</text>
+          <text class="sub" x="295" y="548" text-anchor="middle">índice PC[7:2]</text>
+          <text class="sub" x="295" y="566" text-anchor="middle">$readmemh</text>
+        </g>
+        <g class="mod" id="mod-rf">
+          <rect class="box" x="430" y="470" width="180" height="150" rx="10"/>
+          <text class="name" x="520" y="496" text-anchor="middle">banco_registros</text>
+          <text class="sub" x="520" y="514" text-anchor="middle">32 × 32</text>
+          <text class="sub" x="520" y="532" text-anchor="middle">rs / rt → DR1 / DR2</text>
+          <text class="sub" x="520" y="550" text-anchor="middle">RegWrite · RegDst</text>
+          <text class="sub" x="520" y="568" text-anchor="middle">$zero siempre 0</text>
+        </g>
+        <g class="mod" id="mod-alu">
+          <rect class="box" x="670" y="500" width="140" height="90" rx="10"/>
+          <text class="name" x="740" y="528" text-anchor="middle">alu</text>
+          <text class="sub" x="740" y="546" text-anchor="middle">32 bits</text>
+          <text class="sub" x="740" y="564" text-anchor="middle">ALUCtl [3:0]</text>
+          <text class="sub" x="740" y="582" text-anchor="middle">Zero</text>
+        </g>
+        <g class="mod" id="mod-dmem">
+          <rect class="box" x="870" y="500" width="170" height="90" rx="10"/>
+          <text class="name" x="955" y="528" text-anchor="middle">mem_datos</text>
+          <text class="sub" x="955" y="546" text-anchor="middle">64 × 32</text>
+          <text class="sub" x="955" y="564" text-anchor="middle">índice dir[7:2]</text>
+          <text class="sub" x="955" y="582" text-anchor="middle">MemRead · MemWrite</text>
+        </g>
+        <g class="mod mux" id="mod-mux-memtoreg">
+          <polygon class="box" points="1090,500 1160,515 1160,575 1090,590"/>
+          <text class="name" x="1125" y="535" text-anchor="middle" font-size="10">MUX</text>
+          <text class="sub" x="1125" y="550" text-anchor="middle">MemtoReg</text>
+          <text class="pin" x="1086" y="516" text-anchor="end">mem</text>
+          <text class="pin" x="1086" y="574" text-anchor="end">ALU</text>
+        </g>
+        <g class="mod" id="mod-ext">
+          <rect class="box" x="430" y="650" width="150" height="70" rx="10"/>
+          <text class="name" x="505" y="676" text-anchor="middle">extensor</text>
+          <text class="sub" x="505" y="694" text-anchor="middle">16 → 32</text>
+          <text class="sub" x="505" y="710" text-anchor="middle">ExtOp</text>
+        </g>
+        <g class="mod mux" id="mod-mux-alusrc">
+          <polygon class="box" points="650,640 720,655 720,715 650,730"/>
+          <text class="name" x="685" y="675" text-anchor="middle" font-size="10">MUX</text>
+          <text class="sub" x="685" y="690" text-anchor="middle">ALUSrc</text>
+          <text class="pin" x="646" y="682" text-anchor="end">DR2</text>
+          <text class="pin" x="646" y="708" text-anchor="end">inm</text>
+        </g>
+        <g class="mod ctrl" id="mod-control">
+          <rect class="box" x="400" y="40" width="200" height="120" rx="10"/>
+          <text class="name" x="500" y="62" text-anchor="middle">unidad_control</text>
+          <text class="sub" x="500" y="80" text-anchor="middle">opcode [5:0]</text>
+          <text class="sub" x="500" y="98" text-anchor="middle">RegDst · ALUSrc · MemtoReg</text>
+          <text class="sub" x="500" y="114" text-anchor="middle">RegWrite · MemRead · MemWrite</text>
+          <text class="sub" x="500" y="130" text-anchor="middle">Branch · Jump · ExtOp</text>
+          <text class="sub" x="500" y="146" text-anchor="middle">ALUOp [2:0]</text>
+        </g>
+        <g class="mod ctrl" id="mod-aluctl">
+          <rect class="box" x="670" y="40" width="190" height="100" rx="10"/>
+          <text class="name" x="765" y="62" text-anchor="middle">alu_control</text>
+          <text class="sub" x="765" y="80" text-anchor="middle">ALUOp [2:0] + funct [5:0]</text>
+          <text class="sub" x="765" y="98" text-anchor="middle">→ ALUCtl [3:0]</text>
+        </g>
+      </svg>
+
+    </div>
+
+    <div class="diagram-meta">
+      <a href="img/datapath.svg" download="datapath-original.svg">Descargar diagrama original (SVG)</a>
+      <a href="img/datapath.svg" target="_blank" rel="noopener">Abrir completo en otra pestaña</a>
+    </div>
+
+    <details class="alt-diagram">
+      <summary>Vista alterna: diagrama original del equipo</summary>
+      <div class="scroll-x" tabindex="0" role="region" aria-label="Diagrama original, desplazable">
+        <img src="img/datapath.svg" alt="Diagrama original del datapath monociclo MIPS con módulos, anchos de bus y controles" loading="lazy">
+      </div>
+    </details>
+
+    <h3>Anchos de bus principales</h3>
+    <div class="table-wrap mid" tabindex="0" role="region" aria-label="Tabla de anchos de bus">
+      <table>
+        <caption>Anchos usados en el diagrama y en los módulos.</caption>
+        <thead><tr><th scope="col">Bus</th><th scope="col">Ancho</th><th scope="col">Origen → destino</th></tr></thead>
+        <tbody>
+          <tr><td><code>pc</code></td><td>32 bits</td><td>pc_reg → mem_instrucciones, sumador32</td></tr>
+          <tr><td><code>instrucción</code></td><td>32 bits</td><td>mem_instrucciones → banco_registros, unidad_control, extensor</td></tr>
+          <tr><td><code>DR1 / DR2</code></td><td>32 bits</td><td>banco_registros → ALU / mux ALUSrc</td></tr>
+          <tr><td><code>inm</code></td><td>16 bits</td><td>instrucción → extensor</td></tr>
+          <tr><td><code>inm_ext</code></td><td>32 bits</td><td>extensor → mux ALUSrc, sumador32 (beq)</td></tr>
+          <tr><td><code>Resultado ALU</code></td><td>32 bits</td><td>ALU → mem_datos, mux MemtoReg</td></tr>
+          <tr><td><code>dirección</code></td><td>32 bits</td><td>ALU → mem_datos</td></tr>
+          <tr><td><code>datos_lectura</code></td><td>32 bits</td><td>mem_datos → mux MemtoReg</td></tr>
+          <tr><td><code>dato_escritura</code></td><td>32 bits</td><td>mux MemtoReg → banco_registros</td></tr>
+          <tr><td><code>indice</code></td><td>26 bits</td><td>instrucción → logica_sig_pc</td></tr>
+          <tr><td><code>ALUOp / ALUCtl</code></td><td>3 / 4 bits</td><td>unidad_control → alu_control → ALU</td></tr>
+          <tr><td><code>Zero</code></td><td>1 bit</td><td>ALU → logica_sig_pc</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="section" id="recorrido" aria-labelledby="recorrido-title">
+    <div class="section-head">
+      <p class="eyebrow">Experiencia</p>
+      <h2 id="recorrido-title">Recorrido interactivo del datapath</h2>
+      <p class="lead">Elige una de las 13 instrucciones y avanza paso a paso. El diagrama resalta los módulos y buses que participan; el panel muestra el ensamblador, el código máquina por campos, los controles en 0/1 y su significado.</p>
+    </div>
+
+    <div class="note">
+      <p><b>Datos de las tablas originales.</b> Los códigos máquina, controles y valores esperados se leen de <code>data/resultados.json</code>. El recorrido no recalcula resultados: solo los presenta y resalta el camino.</p>
+    </div>
+
+    <div class="walkthrough" id="walkthrough">
+      <div class="walk-top">
+        <div>
+          <label class="field-label" for="instrSelect">Instrucción</label>
+          <select id="instrSelect" aria-describedby="walkCase"></select>
+        </div>
+        <div class="walk-case" id="walkCase" aria-live="polite">Cargando datos del recorrido…</div>
+      </div>
+
+      <div class="walk-step">
+        <div class="step-meta">
+          <span class="step-count" id="stepCount">Paso 1</span>
+          <div class="dots" id="stepDots" role="group" aria-label="Pasos del recorrido"></div>
+          <div class="step-nav">
+            <button class="btn" id="prevStep" type="button">Anterior</button>
+            <button class="btn primary" id="nextStep" type="button">Siguiente</button>
+          </div>
+        </div>
+        <h3 class="step-title" id="stepTitle">Cargando…</h3>
+        <p class="step-text" id="stepText" aria-live="polite">El recorrido se está preparando.</p>
+      </div>
+
+      <div class="walk-dp">
+        <div class="diagram-shell" id="walkDiagram" role="region" aria-label="Diagrama del datapath con el paso resaltado" tabindex="0">
+          <p class="muted small" style="padding:18px">Cargando diagrama…</p>
+        </div>
+        <p class="walk-hint">Las líneas naranjas marcan el camino del paso actual. El diagrama se puede desplazar horizontalmente en pantallas pequeñas.</p>
+      </div>
+
+      <div class="walk-details">
+        <div class="panel">
+          <h4>Código máquina por campos <span class="sub" id="walkFormat"></span></h4>
+          <div id="walkFields"></div>
+        </div>
+        <div class="panel">
+          <h4>Controles <span class="sub">orden: RegDst ALUSrc MemtoReg RegWrite | MemRead MemWrite Branch Jump | ExtOp ALUOp[2:0]</span></h4>
+          <div id="walkControls"></div>
+        </div>
+      </div>
+
+      <div class="walk-result">
+        <div class="panel">
+          <h4>Estado inicial</h4>
+          <p class="small" id="walkInitial"></p>
+          <h4>Valores esperados</h4>
+          <ul class="result-list" id="walkExpected"></ul>
+        </div>
+        <div class="panel">
+          <h4>Estado en la tabla de pruebas</h4>
+          <div id="walkStatus"></div>
+          <p class="small muted" id="walkNote" style="margin-top:8px"></p>
+          <div class="result-actions">
+            <a class="btn" href="#pruebas" id="walkTableLink">Ver en la tabla de pruebas</a>
+            <button class="btn ghost" id="restartStep" type="button">Reiniciar recorrido</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <noscript><div class="note warn"><p>El recorrido interactivo necesita JavaScript. Las tablas y el contenido técnico siguen disponibles sin él.</p></div></noscript>
+  </section>
+
+  <section class="section" id="modulos" aria-labelledby="modulos-title">
+    <div class="section-head">
+      <p class="eyebrow">Diseño</p>
+      <h2 id="modulos-title">Módulos y controles</h2>
+      <p class="lead">Cada módulo tiene un archivo en <code>src/</code>. La tabla resume entradas, salidas y función; después se explican las señales de control.</p>
+    </div>
+
+    <h3>Módulos</h3>
+    <div class="table-wrap wide" tabindex="0" role="region" aria-label="Tabla de módulos">
+      <table>
+        <caption>Módulos del datapath y su archivo fuente.</caption>
+        <thead><tr><th scope="col">Módulo (archivo)</th><th scope="col">Entradas</th><th scope="col">Salidas</th><th scope="col">Función</th></tr></thead>
+        <tbody>
+          <tr><td><code>pc_reg</code></td><td>clk, reset, pc_sig[31:0]</td><td>pc_actual[31:0]</td><td>Registro del PC; se actualiza en el flanco de subida.</td></tr>
+          <tr><td><code>mem_instrucciones</code></td><td>direccion[31:0]</td><td>instruccion[31:0]</td><td>64 palabras, índice PC[7:2], precarga con $readmemh.</td></tr>
+          <tr><td><code>unidad_control</code></td><td>opcode[5:0]</td><td>RegDst, ALUSrc, MemtoReg, RegWrite, MemRead, MemWrite, Branch, Jump, ExtOp, ALUOp[2:0]</td><td>Decodifica el opcode (tabla de abajo).</td></tr>
+          <tr><td><code>banco_registros</code></td><td>clk, RegWrite, AR1[4:0], AR2[4:0], AW[4:0], DW[31:0]</td><td>DR1[31:0], DR2[31:0]</td><td>32x32, lectura combinacional, escritura en flanco; $zero fijo en 0.</td></tr>
+          <tr><td><code>extensor</code></td><td>inm[15:0], ExtOp</td><td>inm_ext[31:0]</td><td>Con signo (ExtOp=1) o con ceros (ExtOp=0).</td></tr>
+          <tr><td><code>alu_control</code></td><td>ALUOp[2:0], funct[5:0]</td><td>ALUCtl[3:0]</td><td>Elige la operación de la ALU.</td></tr>
+          <tr><td><code>alu</code></td><td>A[31:0], B[31:0], ALUCtl[3:0]</td><td>Resultado[31:0], Zero</td><td>AND, OR, suma, resta, slt con signo.</td></tr>
+          <tr><td><code>mem_datos</code></td><td>clk, MemRead, MemWrite, direccion[31:0], datos_escritura[31:0]</td><td>datos_lectura[31:0]</td><td>64 palabras, índice dirección[7:2].</td></tr>
+          <tr><td><code>mux2</code></td><td>d0[W-1:0], d1[W-1:0], sel</td><td>y[W-1:0]</td><td>Usado en RegDst (5 bits), ALUSrc y MemtoReg (32 bits) y dentro de logica_sig_pc.</td></tr>
+          <tr><td><code>sumador32</code></td><td>a[31:0], b[31:0]</td><td>y[31:0]</td><td>PC+4 y destino de beq.</td></tr>
+          <tr><td><code>logica_sig_pc</code></td><td>pc, inm_ext, indice_j[25:0], Branch, Zero, Jump</td><td>pc_mas4, pc_sig</td><td>Selecciona PC+4, destino de beq o destino de j.</td></tr>
+          <tr><td><code>mips_monociclo</code></td><td>clk, reset</td><td>-</td><td>Módulo superior que conecta todo.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Señales de control</h3>
+    <div class="table-wrap mid" tabindex="0" role="region" aria-label="Tabla de señales de control">
+      <table>
+        <caption>Significado de cada control con 0 y con 1.</caption>
+        <thead><tr><th scope="col">Señal</th><th scope="col">Con 0</th><th scope="col">Con 1</th></tr></thead>
+        <tbody>
+          <tr><td><code>RegDst</code></td><td>registro destino = rt</td><td>registro destino = rd</td></tr>
+          <tr><td><code>ALUSrc</code></td><td>segundo operando = DR2</td><td>segundo operando = inmediato extendido</td></tr>
+          <tr><td><code>MemtoReg</code></td><td>se escribe el resultado de la ALU</td><td>se escribe el dato leído de memoria</td></tr>
+          <tr><td><code>RegWrite</code></td><td>no se escribe el banco</td><td>se escribe el banco en el flanco</td></tr>
+          <tr><td><code>MemRead / MemWrite</code></td><td>sin lectura / sin escritura</td><td>lee la memoria / escribe en el flanco</td></tr>
+          <tr><td><code>Branch</code></td><td>-</td><td>es beq; salta si Zero = 1</td></tr>
+          <tr><td><code>Jump</code></td><td>-</td><td>es j; el PC toma el destino de j</td></tr>
+          <tr><td><code>ExtOp</code></td><td>extensión con ceros (andi, ori)</td><td>extensión con signo</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <p>Los valores “no importa” de la tabla clásica se fijaron en 0 para poder compararlos en los testbenches. <code>ExtOp</code> se agregó a la figura base porque <code>andi</code> y <code>ori</code> extienden con ceros. El orden usado en las pruebas es <code>RegDst ALUSrc MemtoReg RegWrite | MemRead MemWrite Branch Jump | ExtOp ALUOp[2:0]</code>.</p>
+    </div>
+
+    <h3>Actualización de estado</h3>
+    <p>Modelo monociclo: toda la lógica combinacional se calcula durante el ciclo y el estado (PC, banco de registros y memoria de datos) se actualiza solo en el <b>flanco de subida</b> de <code>clk</code>. Por eso en los testbenches los controles y el resultado de la ALU se leen antes del flanco, y el estado resultante 1 ns después.</p>
+  </section>
+
+  <section class="section" id="opcode" aria-labelledby="opcode-title">
+    <div class="section-head">
+      <p class="eyebrow">Decodificación</p>
+      <h2 id="opcode-title">Relación opcode / funct → controles</h2>
+      <p class="lead">La unidad de control decodifica el opcode; para las instrucciones tipo R, <code>alu_control</code> usa además el campo <code>funct</code>.</p>
+    </div>
+
+    <h3>Opcode y controles</h3>
+    <div class="table-wrap wide" tabindex="0" role="region" aria-label="Tabla de opcode y controles">
+      <table>
+        <caption>Valores esperados por instrucción. Los controles “no importa” se fijaron en 0.</caption>
+        <thead><tr><th scope="col">Instrucción</th><th scope="col">opcode</th><th scope="col">RegDst</th><th scope="col">ALUSrc</th><th scope="col">MemtoReg</th><th scope="col">RegWrite</th><th scope="col">MemRead</th><th scope="col">MemWrite</th><th scope="col">Branch</th><th scope="col">Jump</th><th scope="col">ExtOp</th><th scope="col">ALUOp</th></tr></thead>
+        <tbody>
+          <tr><td><code>R (add, sub, slt, or, and)</code></td><td><code>000000</code></td><td><code>1</code></td><td><code>0</code></td><td><code>0</code></td><td><code>1</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>010</code></td></tr>
+          <tr><td><code>lw</code></td><td><code>100011</code></td><td><code>0</code></td><td><code>1</code></td><td><code>1</code></td><td><code>1</code></td><td><code>1</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>1</code></td><td><code>000</code></td></tr>
+          <tr><td><code>sw</code></td><td><code>101011</code></td><td><code>0</code></td><td><code>1</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>1</code></td><td><code>0</code></td><td><code>0</code></td><td><code>1</code></td><td><code>000</code></td></tr>
+          <tr><td><code>beq</code></td><td><code>000100</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>1</code></td><td><code>0</code></td><td><code>1</code></td><td><code>001</code></td></tr>
+          <tr><td><code>addi</code></td><td><code>001000</code></td><td><code>0</code></td><td><code>1</code></td><td><code>0</code></td><td><code>1</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>1</code></td><td><code>000</code></td></tr>
+          <tr><td><code>slti</code></td><td><code>001010</code></td><td><code>0</code></td><td><code>1</code></td><td><code>0</code></td><td><code>1</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>1</code></td><td><code>101</code></td></tr>
+          <tr><td><code>andi</code></td><td><code>001100</code></td><td><code>0</code></td><td><code>1</code></td><td><code>0</code></td><td><code>1</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>011</code></td></tr>
+          <tr><td><code>ori</code></td><td><code>001101</code></td><td><code>0</code></td><td><code>1</code></td><td><code>0</code></td><td><code>1</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>100</code></td></tr>
+          <tr><td><code>j</code></td><td><code>000010</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>1</code></td><td><code>0</code></td><td><code>000</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>funct → ALUCtl</h3>
+    <p>Para las instrucciones tipo R el opcode es <code>000000</code> y la operación la define <code>funct</code> a través de <code>alu_control</code>:</p>
+    <div class="table-wrap mid" tabindex="0" role="region" aria-label="Tabla de ALUOp, funct y ALUCtl">
+      <table>
+        <caption>Operación de la ALU según ALUOp y funct.</caption>
+        <thead><tr><th scope="col">ALUOp</th><th scope="col">funct</th><th scope="col">Operación</th><th scope="col">ALUCtl</th></tr></thead>
+        <tbody>
+          <tr><td><code>010</code></td><td><code>100000</code></td><td>add</td><td><code>0010</code></td></tr>
+          <tr><td><code>010</code></td><td><code>100010</code></td><td>sub</td><td><code>0110</code></td></tr>
+          <tr><td><code>010</code></td><td><code>100100</code></td><td>and</td><td><code>0000</code></td></tr>
+          <tr><td><code>010</code></td><td><code>100101</code></td><td>or</td><td><code>0001</code></td></tr>
+          <tr><td><code>010</code></td><td><code>101010</code></td><td>slt</td><td><code>0111</code></td></tr>
+          <tr><td><code>000</code></td><td>(no importa)</td><td>suma: lw, sw, addi</td><td><code>0010</code></td></tr>
+          <tr><td><code>001</code></td><td>(no importa)</td><td>resta: beq</td><td><code>0110</code></td></tr>
+          <tr><td><code>011</code></td><td>(no importa)</td><td>and: andi</td><td><code>0000</code></td></tr>
+          <tr><td><code>100</code></td><td>(no importa)</td><td>or: ori</td><td><code>0001</code></td></tr>
+          <tr><td><code>101</code></td><td>(no importa)</td><td>slt: slti</td><td><code>0111</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="instrucciones" aria-labelledby="instrucciones-title">
+    <div class="section-head">
+      <p class="eyebrow">ISA</p>
+      <h2 id="instrucciones-title">Instrucciones implementadas</h2>
+      <p class="lead">Las 13 instrucciones obligatorias: 5 tipo R, 7 tipo I y 1 tipo J.</p>
+    </div>
+
+    <div class="table-wrap wide" tabindex="0" role="region" aria-label="Tabla de las 13 instrucciones">
+      <table>
+        <caption>Operación, extensión del inmediato y camino utilizado.</caption>
+        <thead><tr><th scope="col">Formato</th><th scope="col">Instrucción</th><th scope="col">opcode</th><th scope="col">funct</th><th scope="col">Operación</th><th scope="col">Extensión del inmediato</th><th scope="col">Camino utilizado</th></tr></thead>
+        <tbody>
+          <tr><td>R</td><td>add</td><td><code>000000</code></td><td><code>100000</code></td><td>rd = rs + rt</td><td>-</td><td>PC, mem_instrucciones, banco_registros, alu, mux MemtoReg, banco_registros (AW = rd)</td></tr>
+          <tr><td>R</td><td>sub</td><td><code>000000</code></td><td><code>100010</code></td><td>rd = rs - rt</td><td>-</td><td>igual que add con ALUCtl = resta</td></tr>
+          <tr><td>R</td><td>slt</td><td><code>000000</code></td><td><code>101010</code></td><td>rd = (rs &lt; rt) ? 1 : 0 (con signo)</td><td>-</td><td>igual que add con ALUCtl = slt</td></tr>
+          <tr><td>R</td><td>or</td><td><code>000000</code></td><td><code>100101</code></td><td>rd = rs | rt</td><td>-</td><td>igual que add con ALUCtl = or</td></tr>
+          <tr><td>R</td><td>and</td><td><code>000000</code></td><td><code>100100</code></td><td>rd = rs &amp; rt</td><td>-</td><td>igual que add con ALUCtl = and</td></tr>
+          <tr><td>I</td><td>addi</td><td><code>001000</code></td><td><code>-</code></td><td>rt = rs + inm</td><td>signo</td><td>mem_instrucciones, banco (DR1), extensor, mux ALUSrc, alu, mux MemtoReg, banco (AW = rt)</td></tr>
+          <tr><td>I</td><td>slti</td><td><code>001010</code></td><td><code>-</code></td><td>rt = (rs &lt; inm) ? 1 : 0 (con signo)</td><td>signo</td><td>igual que addi con ALUCtl = slt</td></tr>
+          <tr><td>I</td><td>andi</td><td><code>001100</code></td><td><code>-</code></td><td>rt = rs &amp; inm</td><td>ceros</td><td>igual que addi con ALUCtl = and</td></tr>
+          <tr><td>I</td><td>ori</td><td><code>001101</code></td><td><code>-</code></td><td>rt = rs | inm</td><td>ceros</td><td>igual que addi con ALUCtl = or</td></tr>
+          <tr><td>I</td><td>lw</td><td><code>100011</code></td><td><code>-</code></td><td>rt = Mem[rs + inm]</td><td>signo</td><td>banco (DR1), extensor, alu (suma = dirección), mem_datos (lectura), mux MemtoReg, banco (AW = rt)</td></tr>
+          <tr><td>I</td><td>sw</td><td><code>101011</code></td><td><code>-</code></td><td>Mem[rs + inm] = rt</td><td>signo</td><td>banco (DR1, DR2), extensor, alu (suma = dirección), mem_datos (escritura con DR2)</td></tr>
+          <tr><td>I</td><td>beq</td><td><code>000100</code></td><td><code>-</code></td><td>si rs == rt: PC = PC+4+4*inm</td><td>signo</td><td>banco (DR1, DR2), alu (resta), Zero, logica_sig_pc</td></tr>
+          <tr><td>J</td><td>j</td><td><code>000010</code></td><td><code>-</code></td><td>PC = {PC+4[31:28], indice, 00}</td><td>-</td><td>mem_instrucciones, logica_sig_pc (sin banco ni ALU útiles)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Formatos de codificación</h3>
+    <div class="table-wrap mid" tabindex="0" role="region" aria-label="Tabla de formatos de codificación">
+      <table>
+        <caption>Distribución de campos por formato.</caption>
+        <thead><tr><th scope="col">Formato</th><th scope="col">[31:26]</th><th scope="col">[25:21]</th><th scope="col">[20:16]</th><th scope="col">[15:11]</th><th scope="col">[10:6]</th><th scope="col">[5:0]</th></tr></thead>
+        <tbody>
+          <tr><td>R</td><td>opcode (6)</td><td>rs (5)</td><td>rt (5)</td><td>rd (5)</td><td>shamt (5)</td><td>funct (6)</td></tr>
+          <tr><td>I</td><td>opcode (6)</td><td>rs (5)</td><td>rt (5)</td><td colspan="3">inmediato / desplazamiento (16)</td></tr>
+          <tr><td>J</td><td>opcode (6)</td><td colspan="5">índice (26)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Detalles de comportamiento</h3>
+    <ul>
+      <li><code>add</code>, <code>sub</code> y <code>addi</code> son aritmética de 32 bits; en las pruebas se usan valores que no desbordan.</li>
+      <li><code>slt</code> y <code>slti</code> comparan con signo (<code>$signed</code> en la ALU).</li>
+      <li><code>addi</code>, <code>slti</code> y los desplazamientos de <code>lw</code>/<code>sw</code> extienden el inmediato con signo; <code>andi</code> y <code>ori</code> con ceros (por eso se probó un inmediato con el bit 15 en 1).</li>
+      <li><code>lw</code>/<code>sw</code>: dirección de byte = registro base + desplazamiento con signo, siempre alineada a 4 en las pruebas.</li>
+      <li><code>$zero</code> conserva 0 y se descartan las escrituras hacia él.</li>
+    </ul>
+  </section>
+
+  <section class="section" id="memorias" aria-labelledby="memorias-title">
+    <div class="section-head">
+      <p class="eyebrow">Estado</p>
+      <h2 id="memorias-title">Organización de memorias y precarga</h2>
+      <p class="lead">Memoria de instrucciones, banco de registros, memoria de datos y cálculo del siguiente PC. Los archivos <code>.hex</code> viven en <code>mem/</code>.</p>
+    </div>
+
+    <h3>Memoria de instrucciones</h3>
+    <p>64 palabras de 32 bits (<code>reg [31:0] mem [0:63]</code>) de solo lectura. El PC es una dirección de byte alineada a 4, por eso el índice de palabra es PC/4, que en hardware es <code>PC[7:2]</code>. Los bits altos del PC no se usan para buscar la instrucción (esto permite probar <code>j</code> con un PC de bits superiores distintos de cero sin necesitar una memoria enorme).</p>
+    <p>Se precarga con <code>$readmemh</code> desde <code>mem/imem_R.hex</code>, <code>mem/imem_I.hex</code> o <code>mem/imem_saltos.hex</code> según el testbench. Lo que no se precarga vale 0.</p>
+
+    <div class="code">
+      <pre><code>mem/imem_R.hex        programa de prueba del formato R
+mem/imem_I.hex        programa de prueba del formato I
+mem/imem_saltos.hex   programa de beq y j
+mem/regs_init.hex     estado inicial del banco de registros
+mem/dmem_init.hex     estado inicial de la memoria de datos</code></pre>
+    </div>
+
+    <h3>Banco de registros</h3>
+    <p>32 registros de 32 bits, dos lecturas combinacionales y una escritura en el flanco de subida. <code>$zero</code> siempre se lee como 0 y las escrituras hacia él se descartan. Estado inicial documentado en <code>mem/regs_init.hex</code> (los demás registros valen 0):</p>
+    <div class="table-wrap mid" tabindex="0" role="region" aria-label="Tabla de estado inicial de registros">
+      <table>
+        <caption>Valores iniciales de los registros usados en las pruebas.</caption>
+        <thead><tr><th scope="col">Registro</th><th scope="col">Nombre</th><th scope="col">Valor inicial</th></tr></thead>
+        <tbody>
+          <tr><td><code>$2</code></td><td><code>$v0</code></td><td><code>0x00000007</code></td></tr>
+          <tr><td><code>$3</code></td><td><code>$v1</code></td><td><code>0x00000007</code></td></tr>
+          <tr><td><code>$4</code></td><td><code>$a0</code></td><td><code>0x00000032</code></td></tr>
+          <tr><td><code>$5</code></td><td><code>$a1</code></td><td><code>0xFFFFFFF6</code></td></tr>
+          <tr><td><code>$6</code></td><td><code>$a2</code></td><td><code>0x00000009</code></td></tr>
+          <tr><td><code>$8</code></td><td><code>$t0</code></td><td><code>0xFFFFFFFF</code></td></tr>
+          <tr><td><code>$9</code></td><td><code>$t1</code></td><td><code>0xFFFFFFFF</code></td></tr>
+          <tr><td><code>$10</code></td><td><code>$t2</code></td><td><code>0xFFFFFFFF</code></td></tr>
+          <tr><td><code>$11</code></td><td><code>$t3</code></td><td><code>0xFFFFFFFF</code></td></tr>
+          <tr><td><code>$12</code></td><td><code>$t4</code></td><td><code>0xFFFFFFFF</code></td></tr>
+          <tr><td><code>$13</code></td><td><code>$t5</code></td><td><code>0xFFFFFFFF</code></td></tr>
+          <tr><td><code>$14</code></td><td><code>$t6</code></td><td><code>0xFFFFFFFF</code></td></tr>
+          <tr><td><code>$15</code></td><td><code>$t7</code></td><td><code>0xFFFFFFFF</code></td></tr>
+          <tr><td><code>$16</code></td><td><code>$s0</code></td><td><code>0x0000000A</code></td></tr>
+          <tr><td><code>$17</code></td><td><code>$s1</code></td><td><code>0x00000014</code></td></tr>
+          <tr><td><code>$18</code></td><td><code>$s2</code></td><td><code>0xFFFFFFFB</code></td></tr>
+          <tr><td><code>$19</code></td><td><code>$s3</code></td><td><code>0x00000003</code></td></tr>
+          <tr><td><code>$20</code></td><td><code>$s4</code></td><td><code>0x0F0F0F0F</code></td></tr>
+          <tr><td><code>$21</code></td><td><code>$s5</code></td><td><code>0x00FF00FF</code></td></tr>
+          <tr><td><code>$22</code></td><td><code>$s6</code></td><td><code>0xFFFFFFFF</code></td></tr>
+          <tr><td><code>$23</code></td><td><code>$s7</code></td><td><code>0x00010001</code></td></tr>
+          <tr><td><code>$24</code></td><td><code>$t8</code></td><td><code>0x00000020</code></td></tr>
+          <tr><td><code>$25</code></td><td><code>$t9</code></td><td><code>0x00000030</code></td></tr>
+          <tr><td><code>$26</code></td><td><code>$k0</code></td><td><code>0xCAFEBABE</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Los temporales <code>$t0-$t7</code> empiezan en <code>0xFFFFFFFF</code> para que se note cuando una instrucción escribe un resultado (incluso un 0).</p>
+
+    <h3>Memoria de datos</h3>
+    <p>64 palabras de 32 bits. Dirección de byte alineada a 4, índice <code>dirección[7:2]</code>. Lectura combinacional con <code>MemRead</code>, escritura en el flanco de subida con <code>MemWrite</code>. Precarga desde <code>mem/dmem_init.hex</code> (el resto vale 0):</p>
+    <div class="table-wrap mid" tabindex="0" role="region" aria-label="Tabla de estado inicial de memoria de datos">
+      <table>
+        <caption>Palabras precargadas en la memoria de datos.</caption>
+        <thead><tr><th scope="col">Dirección (byte)</th><th scope="col">Índice de palabra</th><th scope="col">Valor inicial</th></tr></thead>
+        <tbody>
+          <tr><td><code>0x28</code></td><td>10</td><td><code>0xDEADBEEF</code></td></tr>
+          <tr><td><code>0x2C</code></td><td>11</td><td><code>0x11111111</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Siguiente PC</h3>
+    <ul>
+      <li>Secuencial: <code>PC + 4</code>.</li>
+      <li><code>beq</code> con registros iguales: <code>PC + 4 + 4 × inmediato extendido con signo</code>; distintos: <code>PC + 4</code>.</li>
+      <li><code>j</code>: <code>{PC+4[31:28], instr[25:0], 2'b00}</code>. Modelo didáctico de salto inmediato, sin ranura de retardo.</li>
+    </ul>
+    <div class="code">
+      <pre><code>PC + 4
+PC + 4 + 4 × inm_ext
+{PC+4[31:28], instr[25:0], 2'b00}</code></pre>
+    </div>
+  </section>
+  <section class="section" id="pruebas" aria-labelledby="pruebas-title">
+    <div class="section-head">
+      <p class="eyebrow">Evidencias</p>
+      <h2 id="pruebas-title">Pruebas y evidencias</h2>
+      <p class="lead">18 casos documentados: 7 del formato R, 8 del formato I y 3 de saltos. Las tres simulaciones se corrieron en ModelSim y las 90 comprobaciones terminaron en PASS. La tabla se filtra por formato.</p>
+    </div>
+
+    <div class="summary-grid" aria-label="Resumen de resultados">
+      <div class="summary-card"><b id="sumTotal">18</b><span>casos totales</span></div>
+      <div class="summary-card is-pending"><b id="sumPend">0</b><span>pendientes de simular</span></div>
+      <div class="summary-card is-pass"><b id="sumPass">18</b><span>PASS</span></div>
+      <div class="summary-card is-fail"><b id="sumFail">0</b><span>FAIL</span></div>
+    </div>
+
+    <div class="filter-bar" role="group" aria-label="Filtrar casos por formato">
+      <button class="btn" type="button" data-filter="todos" aria-pressed="true">Todos</button>
+      <button class="btn" type="button" data-filter="R" aria-pressed="false">Formato R</button>
+      <button class="btn" type="button" data-filter="I" aria-pressed="false">Formato I</button>
+      <button class="btn" type="button" data-filter="Saltos" aria-pressed="false">Saltos</button>
+      <span class="filter-count" id="filterCount">Mostrando 18 de 18</span>
+    </div>
+
+    <div class="table-wrap wide" tabindex="0" role="region" aria-label="Tabla de validación de los 18 casos">
+      <table>
+        <caption>Validación de las 13 instrucciones y casos adicionales. Los valores observados provienen de los logs de las tres simulaciones.</caption>
+        <thead>
+          <tr>
+            <th scope="col">ID</th><th scope="col">Formato</th><th scope="col">Instrucción</th><th scope="col">Código máquina</th><th scope="col">PC y estado inicial</th><th scope="col">Controles esperados</th><th scope="col">Valores esperados</th><th scope="col">Observado</th><th scope="col">Resultado</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyPruebas">
+          <tr><td colspan="9">Cargando casos…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <p><b>Resumen de las corridas.</b> Los tres testbenches terminaron sin errores: 35/35 comprobaciones en el formato R, 42/42 en el formato I y 13/13 en saltos, para un total de 90/90. Los logs completos están enlazados al final de la sección.</p>
+    </div>
+
+    <h3>Casos adicionales</h3>
+    <p>Además de cubrir las 13 instrucciones, el conjunto incluye casos que fuerzan bordes del diseño:</p>
+    <div class="hero-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="card soft"><h3>R4 · slt falsa</h3><p class="small"><code>slt $t3,$s3,$s2</code> con 3 &lt; -5. Sin signo daría 1; con signo debe dar 0.</p></div>
+      <div class="card soft"><h3>R7 · escritura en $zero</h3><p class="small"><code>add $zero,$s0,$s1</code>: la ALU calcula 0x1E, pero el banco descarta la escritura y <code>$zero</code> sigue en 0.</p></div>
+      <div class="card soft"><h3>I2 · addi negativo</h3><p class="small"><code>addi $t1,$a0,-30</code> comprueba la extensión con signo del inmediato.</p></div>
+      <div class="card soft"><h3>I4 · slti falsa</h3><p class="small"><code>slti $t3,$a2,5</code> con 9 &lt; 5: el resultado debe ser 0.</p></div>
+      <div class="card soft"><h3>B2 · beq no tomado</h3><p class="small"><code>beq $s0,$s1,2</code> con 10 ≠ 20: Zero = 0 y el PC sigue en PC+4.</p></div>
+      <div class="card soft"><h3>I5 / I6 · extensión con ceros</h3><p class="small">Inmediatos con el bit 15 en 1 para distinguir extensión con ceros de extensión con signo.</p></div>
+    </div>
+
+    <h3>Formas de onda</h3>
+    <p>Capturas tomadas en ModelSim para los casos representativos de cada formato y para las tres simulaciones completas. Cada figura se puede ampliar con zoom; los logs completos están enlazados al final de la sección.</p>
+
+    <h4>Formato R</h4>
+    <div class="evidence-grid">
+      <figure class="evidence" data-src="img/onda_R1_add.png" data-title="Recorrido de add (caso R1)" data-alt="Forma de onda del recorrido de add (caso R1)" data-desc="pc = 00000000, instr = 02114020, RegDst = 1, RegWrite = 1, ALUSrc = 0, MemtoReg = 0, ALUOp = 010, ALUCtl = 0010; DR1 = 0000000A, DR2 = 00000014, alu_result = 0000001E, reg_destino = 8; en el flanco, $t0 = 0000001E y pc = 00000004.">
+        <div class="ev-media" data-role="media"></div>
+        <figcaption><strong>Recorrido de add (caso R1)</strong><span class="ev-file-name">onda_R1_add.png</span></figcaption>
+      </figure>
+      <figure class="evidence" data-src="img/onda_R7_zero.png" data-title="Intento de escribir en $zero (caso R7)" data-alt="Forma de onda del intento de escribir en $zero (caso R7)" data-desc="El camino es igual al de R1 con reg_destino = 0 y RegWrite = 1, pero el banco descarta la escritura: $zero sigue en 0.">
+        <div class="ev-media" data-role="media"></div>
+        <figcaption><strong>Intento de escribir en $zero (caso R7)</strong><span class="ev-file-name">onda_R7_zero.png</span></figcaption>
+      </figure>
+      <figure class="evidence wide" data-src="img/onda_R_completo.png" data-title="Simulación completa de tb_formato_R" data-alt="Simulación completa de tb_formato_R" data-desc="Vista completa de las ondas del testbench del formato R: se observan los siete casos (R1 a R7), el PC avanzando y los cambios en el banco de registros. Los PASS/FAIL correspondientes están en el log de la simulación.">
+        <div class="ev-media" data-role="media"></div>
+        <figcaption><strong>Simulación completa de tb_formato_R</strong><span class="ev-file-name">onda_R_completo.png</span></figcaption>
+      </figure>
+    </div>
+
+    <h4>Formato I</h4>
+    <div class="evidence-grid">
+      <figure class="evidence" data-src="img/onda_I7_lw.png" data-title="Recorrido de lw (caso I7)" data-alt="Forma de onda del recorrido de lw (caso I7)" data-desc="instr = 8F0E0008: opcode 100011, rs = 24 ($t8), rt = 14 ($t6), inm = 0008. ALUSrc = 1, MemtoReg = 1, RegWrite = 1, MemRead = 1, ExtOp = 1, ALUOp = 000, RegDst = 0; DR1 = 00000020, inm_ext = 00000008, alu_result = 00000028, dato_mem = DEADBEEF; en el flanco, $t6 = DEADBEEF y pc = 0000001C.">
+        <div class="ev-media" data-role="media"></div>
+        <figcaption><strong>Recorrido de lw (caso I7)</strong><span class="ev-file-name">onda_I7_lw.png</span></figcaption>
+      </figure>
+      <figure class="evidence" data-src="img/onda_I8_sw.png" data-title="Recorrido de sw (caso I8)" data-alt="Forma de onda del recorrido de sw (caso I8)" data-desc="MemWrite = 1, ALUSrc = 1, RegWrite = 0; inm_ext = FFFFFFFC; alu_result = 0000002C; dato a escribir = DR2 = CAFEBABE; en el flanco, la palabra 11 de la memoria de datos pasa de 11111111 a CAFEBABE.">
+        <div class="ev-media" data-role="media"></div>
+        <figcaption><strong>Recorrido de sw (caso I8)</strong><span class="ev-file-name">onda_I8_sw.png</span></figcaption>
+      </figure>
+      <figure class="evidence wide" data-src="img/onda_I_completo.png" data-title="Simulación completa de tb_formato_I" data-alt="Simulación completa de tb_formato_I" data-desc="Vista completa de las ondas del testbench del formato I: se observan los ocho casos (I1 a I8), las direcciones de memoria y la escritura de CAFEBABE. Los PASS/FAIL correspondientes están en el log de la simulación.">
+        <div class="ev-media" data-role="media"></div>
+        <figcaption><strong>Simulación completa de tb_formato_I</strong><span class="ev-file-name">onda_I_completo.png</span></figcaption>
+      </figure>
+    </div>
+
+    <h4>Saltos</h4>
+    <div class="evidence-grid">
+      <figure class="evidence" data-src="img/onda_B1_beq.png" data-title="beq tomado (caso B1)" data-alt="Forma de onda de beq tomado (caso B1)" data-desc="Branch = 1, ALUOp = 001 (resta), ALUCtl = 0110; $v0 - $v1 = 0, por lo tanto Zero = 1. inm_ext = FFFFFFFD, desplazado 2: FFFFFFF4; destino = 00000024 + FFFFFFF4 = 00000018. Como Branch AND Zero = 1, pc_sig = 00000018 y el PC cambia en el flanco.">
+        <div class="ev-media" data-role="media"></div>
+        <figcaption><strong>beq tomado (caso B1)</strong><span class="ev-file-name">onda_B1_beq.png</span></figcaption>
+      </figure>
+      <figure class="evidence" data-src="img/onda_J1_j.png" data-title="Recorrido de j (caso J1)" data-alt="Forma de onda del recorrido de j (caso J1)" data-desc="instr = 08000010, opcode = 000010. Solo Jump = 1; RegWrite, MemWrite y Branch en 0. pc_mas4 = 1000000C; el destino es {1, 0000010, 00} = 10000040 y pc_sig toma ese valor. En el flanco, pc pasa de 10000008 a 10000040.">
+        <div class="ev-media" data-role="media"></div>
+        <figcaption><strong>Recorrido de j (caso J1)</strong><span class="ev-file-name">onda_J1_j.png</span></figcaption>
+      </figure>
+      <figure class="evidence wide" data-src="img/onda_saltos_completo.png" data-title="Simulación completa de tb_saltos" data-alt="Simulación completa de tb_saltos" data-desc="Vista completa de las ondas del testbench de saltos: beq tomado, beq no tomado y j, con el PC cambiando en cada caso. Los PASS/FAIL correspondientes están en el log de la simulación.">
+        <div class="ev-media" data-role="media"></div>
+        <figcaption><strong>Simulación completa de tb_saltos</strong><span class="ev-file-name">onda_saltos_completo.png</span></figcaption>
+      </figure>
+    </div>
+
+    <h3>Logs de simulación</h3>
+    <p>Transcripciones limpias de las tres corridas en ModelSim. Cada archivo conserva el resumen final y las líneas PASS de cada comprobación.</p>
+    <ul class="small">
+      <li><a href="evidencias/log_formato_R.txt" download><code>log_formato_R.txt</code></a> — 35/35 comprobaciones PASS, 7 casos.</li>
+      <li><a href="evidencias/log_formato_I.txt" download><code>log_formato_I.txt</code></a> — 42/42 comprobaciones PASS, 8 casos.</li>
+      <li><a href="evidencias/log_saltos.txt" download><code>log_saltos.txt</code></a> — 13/13 comprobaciones PASS, 3 casos.</li>
+    </ul>
+
+    <h3>Recorrido completo del formato R: caso R1</h3>
+    <div class="card">
+      <p class="small"><b>Instrucción:</b> <code>add $t0,$s0,$s1</code> · <code>0x02114020</code> · PC = <code>0x00000000</code> · $s0 = 10, $s1 = 20.</p>
+      <ul class="small">
+        <li><code>instr = 02114020</code>: opcode <code>000000</code>, rs = 16, rt = 17, rd = 8, funct = <code>100000</code>.</li>
+        <li>Controles: <code>RegDst = 1</code>, <code>RegWrite = 1</code>, <code>ALUSrc = 0</code>, <code>MemtoReg = 0</code>, <code>ALUOp = 010</code>; el resto en 0.</li>
+        <li><code>alu_control</code> con funct <code>100000</code> da <code>ALUCtl = 0010</code> (suma).</li>
+        <li><code>DR1 = 0000000A</code>, <code>DR2 = 00000014</code>, <code>alu_result = 0000001E</code>; <code>reg_destino = 8</code>, <code>dato_escritura = 0000001E</code>.</li>
+        <li>En el flanco de subida se escribe <code>$t0 = 0000001E</code> y <code>pc</code> pasa a <code>00000004</code>.</li>
+      </ul>
+      <p class="small"><b>Esperado vs obtenido:</b> <code>ALU = 0000001E</code>, <code>$t0 = 0000001E</code> y <code>PC = 00000004</code>; los cinco checks del caso R1 dieron PASS. La captura <code>onda_R1_add.png</code> y el log <code>log_formato_R.txt</code> coinciden con estos valores.</p>
+    </div>
+
+    <h3>Recorrido completo del formato I: caso I7</h3>
+    <div class="card">
+      <p class="small"><b>Instrucción:</b> <code>lw $t6,8($t8)</code> · <code>0x8F0E0008</code> · PC = <code>0x00000018</code> · $t8 = <code>0x20</code>, mem[0x28] = <code>0xDEADBEEF</code>.</p>
+      <ul class="small">
+        <li><code>instr = 8F0E0008</code>: opcode <code>100011</code>, rs = 24 (<code>$t8</code>), rt = 14 (<code>$t6</code>), inm = <code>0008</code>.</li>
+        <li>Controles: <code>ALUSrc = 1</code>, <code>MemtoReg = 1</code>, <code>RegWrite = 1</code>, <code>MemRead = 1</code>, <code>ExtOp = 1</code>, <code>ALUOp = 000</code>; <code>RegDst = 0</code> así que <code>reg_destino = 14</code> (rt).</li>
+        <li><code>DR1 = 00000020</code>, <code>inm_ext = 00000008</code>, <code>alu_result = 00000028</code> (dirección).</li>
+        <li><code>dato_mem = DEADBEEF</code> (palabra 10 de la memoria de datos) y <code>dato_escritura = DEADBEEF</code> por <code>MemtoReg = 1</code>.</li>
+        <li>En el flanco de subida <code>$t6 = DEADBEEF</code> y <code>pc</code> pasa de <code>00000018</code> a <code>0000001C</code>.</li>
+      </ul>
+      <p class="small"><b>Esperado vs obtenido:</b> dirección <code>00000028</code>, dato leído <code>DEADBEEF</code>, <code>$t6 = DEADBEEF</code> y <code>PC = 0000001C</code>; los seis checks del caso I7 dieron PASS. La captura <code>onda_I7_lw.png</code> y el log <code>log_formato_I.txt</code> coinciden con estos valores.</p>
+    </div>
+
+    <h3>Recorrido completo del formato J: caso J1</h3>
+    <div class="card">
+      <p class="small"><b>Instrucción:</b> <code>j 0x0000010</code> · <code>0x08000010</code> · PC = <code>0x10000008</code>. Se coloca el PC en <code>0x10000008</code> para que los 4 bits superiores de PC+4 (<code>0x1</code>) no sean cero y se vea la concatenación.</p>
+      <ul class="small">
+        <li><code>instr = 08000010</code>, <code>opcode = 000010</code>.</li>
+        <li>Controles: solo <code>Jump = 1</code>; <code>RegWrite</code>, <code>MemWrite</code> y <code>Branch</code> en 0 (no cambia ningún registro ni memoria).</li>
+        <li><code>pc_mas4 = 1000000C</code>; el destino es <code>{1, 0000010, 00} = 10000040</code> y <code>pc_sig</code> toma ese valor porque <code>Jump = 1</code>.</li>
+        <li>En el flanco de subida <code>pc</code> pasa de <code>10000008</code> a <code>10000040</code>.</li>
+      </ul>
+      <p class="small"><b>Esperado vs obtenido:</b> <code>pc_sig = 10000040</code> y <code>PC = 10000040</code>; los tres checks del caso J1 dieron PASS. La captura <code>onda_J1_j.png</code> y el log <code>log_saltos.txt</code> coinciden con estos valores.</p>
+    </div>
+  </section>
+
+  <section class="section" id="problemas" aria-labelledby="problemas-title">
+    <div class="section-head">
+      <p class="eyebrow">Bitácora</p>
+      <h2 id="problemas-title">Problemas y soluciones</h2>
+      <p class="lead">Retos técnicos que aparecieron durante el desarrollo y cómo se resolvieron. Cada corrección quedó validada por uno o más casos de los 18.</p>
+    </div>
+    <div class="table-wrap wide" tabindex="0" role="region" aria-label="Tabla de problemas y soluciones">
+      <table>
+        <caption>Problemas reales del desarrollo y su validación.</caption>
+        <thead><tr><th scope="col">#</th><th scope="col">Problema</th><th scope="col">Causa</th><th scope="col">Solución</th><th scope="col">Quién</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>El inmediato de <code>andi</code> y <code>ori</code> se extendía con signo y corrompía el valor.</td><td>El extensor aplicaba extensión con signo a todos los opcodes inmediatos.</td><td>Se agregó la señal <code>ExtOp</code> para elegir extensión con signo o con ceros. Validado con I5 e I6.</td><td>E3 · 221097055</td></tr>
+          <tr><td>2</td><td><code>slt</code> daba 1 al comparar un negativo con un positivo.</td><td>La comparación se hacía sin signo; <code>0xFFFFFFFB</code> se interpretaba como un número grande.</td><td>Se usó comparación con signo en la ALU (<code>$signed</code>). Validado con R3 y R4.</td><td>E2 · 225355857</td></tr>
+          <tr><td>3</td><td><code>add $zero,$s0,$s1</code> modificaba <code>$zero</code>.</td><td>El banco de registros no protegía la dirección 0.</td><td>Se ignora la escritura cuando <code>reg_destino = 0</code>. R7 confirma que <code>$zero</code> sigue en 0.</td><td>E2 · 225355857</td></tr>
+          <tr><td>4</td><td>El PC no tomaba el destino esperado en <code>beq</code> y <code>j</code>.</td><td>Se mezclaban la base PC+4, el desplazamiento negativo y la concatenación de <code>j</code>.</td><td>Se separaron los multiplexores de branch y jump, usando PC+4 como base. Validado con B1, B2 y J1.</td><td>E1 · 225356578</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <p><b>Decisiones de diseño</b> (no son problemas, pero conviene poder explicarlas): ExtOp como señal extra para andi/ori; ALUOp de 3 bits para cubrir slti, andi y ori; memorias de 64 palabras indexadas con PC[7:2] y dirección[7:2]; temporales iniciados en 0xFFFFFFFF; controles “no importa” fijados en 0.</p>
+    </div>
+  </section>
+
+  <section class="section" id="equipo" aria-labelledby="equipo-title">
+    <div class="section-head">
+      <p class="eyebrow">Equipo</p>
+      <h2 id="equipo-title">Perfiles y aportaciones</h2>
+      <p class="lead">Cada integrante documenta sus archivos, su prueba propia y la instrucción que defenderá. Los perfiles se identifican con el nombre y el código de estudiante.</p>
+    </div>
+    <div class="member-grid">
+      <article class="member-card" id="equipo-1">
+        <p class="role">E1</p>
+        <h3>Barajas Valencia Alejandro Jesus</h3>
+        <p class="small muted">PC, memoria de instrucciones, siguiente PC y pruebas de saltos.</p>
+        <p class="small">Código: <code>225356578</code></p>
+        <details>
+          <summary>Aportaciones</summary>
+          <ul>
+            <li><code>src/mux2.v</code></li><li><code>src/sumador32.v</code></li><li><code>src/pc_reg.v</code></li><li><code>src/mem_instrucciones.v</code></li><li><code>src/logica_sig_pc.v</code></li><li><code>tb/tb_tareas.vh</code></li><li><code>tb/tb_saltos.v</code></li><li><code>mem/imem_saltos.hex</code></li><li><code>README.md</code></li><li><code>sim/correr.do</code></li><li><code>.gitignore</code></li><li><code>web/index.html</code></li><li><code>web/styles.css</code></li><li><code>web/pruebas-saltos.html</code></li><li><code>web/integrante-1.html</code></li>
+          </ul>
+        </details>
+        <details>
+          <summary>Prueba propia y defensa</summary>
+          <p class="small">Prueba propia: B1 (<code>beq</code> tomado con desplazamiento negativo) y J1 (<code>j</code>). Debe poder explicar cómo se calcula el siguiente PC en cada caso.</p>
+          <p class="small">Instrucción para explicar en la defensa: <b>beq (tomado y no tomado) o j</b> (recorrido, señales de control y resultado).</p>
+        </details>
+      </article>
+      <article class="member-card" id="equipo-2">
+        <p class="role">E2</p>
+        <h3>Misssael Salvador Ramirez Ruiz</h3>
+        <p class="small muted">Banco de registros, extensor, ALU, control de ALU y pruebas tipo R.</p>
+        <p class="small">Código: <code>225355857</code></p>
+        <details>
+          <summary>Aportaciones</summary>
+          <ul>
+            <li><code>src/banco_registros.v</code></li><li><code>src/extensor.v</code></li><li><code>src/alu.v</code></li><li><code>src/alu_control.v</code></li><li><code>tb/tb_formato_R.v</code></li><li><code>mem/regs_init.hex</code></li><li><code>mem/imem_R.hex</code></li><li><code>web/datapath.html</code></li><li><code>web/img/datapath.svg</code></li><li><code>web/pruebas-r.html</code></li><li><code>web/integrante-2.html</code></li>
+          </ul>
+        </details>
+        <details>
+          <summary>Prueba propia y defensa</summary>
+          <p class="small">Prueba propia: R3 y R4 (<code>slt</code> con signo) y R7 (escritura en <code>$zero</code>). Debe poder explicar cómo <code>funct</code> llega a <code>ALUCtl</code>.</p>
+          <p class="small">Instrucción para explicar en la defensa: <b>slt (verdadera y falsa) o add sobre $zero</b> (recorrido, señales de control y resultado).</p>
+        </details>
+      </article>
+      <article class="member-card" id="equipo-3">
+        <p class="role">E3</p>
+        <h3>Camarillo Amaya Juan Pablo</h3>
+        <p class="small muted">Unidad de control, memoria de datos, módulo superior y pruebas tipo I.</p>
+        <p class="small">Código: <code>221097055</code></p>
+        <details>
+          <summary>Aportaciones</summary>
+          <ul>
+            <li><code>src/unidad_control.v</code></li><li><code>src/mem_datos.v</code></li><li><code>src/mips_monociclo.v</code></li><li><code>tb/tb_formato_I.v</code></li><li><code>mem/dmem_init.hex</code></li><li><code>mem/imem_I.hex</code></li><li><code>web/instrucciones.html</code></li><li><code>web/pruebas-i.html</code></li><li><code>web/problemas.html</code></li><li><code>web/integrante-3.html</code></li>
+          </ul>
+        </details>
+        <details>
+          <summary>Prueba propia y defensa</summary>
+          <p class="small">Prueba propia: I7 (<code>lw</code>), I8 (<code>sw</code>) y I5/I6 (extensión con ceros). Debe poder explicar dirección, contenido de memoria y señales de control.</p>
+          <p class="small">Instrucción para explicar en la defensa: <b>lw o sw</b> (recorrido, señales de control y resultado).</p>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="conclusiones" aria-labelledby="conclusiones-title">
+    <div class="section-head">
+      <p class="eyebrow">Reflexión</p>
+      <h2 id="conclusiones-title">Conclusiones individuales</h2>
+      <p class="lead">Una conclusión por integrante, centrada en lo que cada uno aprendió al construir y verificar su parte del datapath.</p>
+    </div>
+    <div class="conclusion-grid">
+      <article class="conclusion">
+        <h3>E1 · Barajas Valencia Alejandro Jesus</h3>
+        <p>El módulo que más me costó fue la lógica del siguiente PC, sobre todo separar el caso de <code>beq</code> con desplazamiento negativo del salto <code>j</code>. Entender que ambos parten de PC+4 y que solo cambia el multiplexor final me ayudó a ordenar el diseño. También aprendí a leer las formas de onda: no basta con que el resultado final sea correcto, hay que verificar que las señales de control y el PC cambien en el flanco correcto. Si volviera a hacerlo, documentaría antes cada caso de prueba para no confundir el valor esperado con el observado.</p>
+      </article>
+      <article class="conclusion">
+        <h3>E2 · Misssael Salvador Ramirez Ruiz</h3>
+        <p>Lo que más trabajo me dio fue la ALU y su relación con <code>ALUOp</code> y <code>funct</code>. Al principio <code>slt</code> comparaba sin signo y los casos con negativos fallaban; probar R3 y R4 por separado me mostró que el problema era la comparación, no el banco de registros. También reforcé la protección de <code>$zero</code>, porque el banco debe ignorar la escritura aunque la ALU calcule un resultado válido. Aprendí que una señal de control mal ubicada puede dar un resultado que parece correcto en un caso y falla en el siguiente.</p>
+      </article>
+      <article class="conclusion">
+        <h3>E3 · Camarillo Amaya Juan Pablo</h3>
+        <p>La unidad de control fue la parte más delicada, porque de ella dependen casi todas las señales del datapath. Separar los opcodes de <code>andi</code> y <code>ori</code>, y agregar <code>ExtOp</code> para que el inmediato no se extendiera con signo, evitó errores que solo aparecían con valores altos. Integrar el módulo superior y depurar <code>lw</code>/<code>sw</code> me enseñó a seguir el dato desde el registro hasta la memoria. La simulación completa de los ocho casos fue la mejor forma de comprobar que la tabla de controles estaba bien.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="ia" aria-labelledby="ia-title">
+    <div class="section-head">
+      <p class="eyebrow">Transparencia</p>
+      <h2 id="ia-title">Declaración de uso de IA</h2>
+      <p class="lead">Cada integrante declara qué herramienta usó, para qué y cómo validó lo que incorporó. El apoyo de IA se limitó a redacción y consultas puntuales; el diseño y la verificación son trabajo del equipo.</p>
+    </div>
+
+    <h3>E1 · Barajas Valencia Alejandro Jesus</h3>
+    <div class="table-wrap wide" tabindex="0" role="region" aria-label="Declaración de uso de IA de E1">
+      <table>
+        <thead><tr><th scope="col">Herramienta</th><th scope="col">Propósito</th><th scope="col">Aportes incorporados</th><th scope="col">Cómo se validó</th></tr></thead>
+        <tbody>
+          <tr><td>Claude</td><td>Apoyo para ordenar la explicación del PC y revisar redacción.</td><td>Estructura de la sección y correcciones de estilo.</td><td>Se contrastó cada afirmación con <code>logica_sig_pc.v</code> y los casos B1, B2 y J1.</td></tr>
+          <tr><td>DeepSeek</td><td>Consultas puntuales de sintaxis Verilog.</td><td>Ejemplos mínimos de asignación y concatenación.</td><td>Se probaron en el testbench; solo se conservó lo que compiló y pasó.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">Código y materiales externos citados: Ninguno.</p>
+
+    <h3>E2 · Misssael Salvador Ramirez Ruiz</h3>
+    <div class="table-wrap wide" tabindex="0" role="region" aria-label="Declaración de uso de IA de E2">
+      <table>
+        <thead><tr><th scope="col">Herramienta</th><th scope="col">Propósito</th><th scope="col">Aportes incorporados</th><th scope="col">Cómo se validó</th></tr></thead>
+        <tbody>
+          <tr><td>Claude</td><td>Revisión de claridad de la sección del datapath.</td><td>Mejoras de redacción y organización de la tabla de controles.</td><td>Se verificó contra <code>alu.v</code>, <code>alu_control.v</code> y <code>banco_registros.v</code>.</td></tr>
+          <tr><td>DeepSeek</td><td>Dudas sobre comparación con signo y protección de <code>$zero</code>.</td><td>Sugerencias de comparación y de escritura condicionada.</td><td>Se validaron con R3, R4 y R7 en simulación.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">Código y materiales externos citados: Ninguno.</p>
+
+    <h3>E3 · Camarillo Amaya Juan Pablo</h3>
+    <div class="table-wrap wide" tabindex="0" role="region" aria-label="Declaración de uso de IA de E3">
+      <table>
+        <thead><tr><th scope="col">Herramienta</th><th scope="col">Propósito</th><th scope="col">Aportes incorporados</th><th scope="col">Cómo se validó</th></tr></thead>
+        <tbody>
+          <tr><td>Claude</td><td>Apoyo de redacción para la unidad de control y la memoria.</td><td>Textos explicativos y orden de la tabla de opcodes.</td><td>Se contrastó con <code>unidad_control.v</code>, <code>mem_datos.v</code> y los casos I1–I8.</td></tr>
+          <tr><td>DeepSeek</td><td>Lectura de mensajes de error y dudas de sintaxis.</td><td>Correcciones puntuales de compilación.</td><td>Se aplicaron y se volvió a simular hasta obtener 42/42 PASS.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">Código y materiales externos citados: Ninguno.</p>
+
+    <div class="note">
+      <p><b>Alcance del uso.</b> La IA se usó como apoyo de redacción y consulta puntual. El diseño del datapath, los módulos, los testbenches y la interpretación de los resultados son trabajo del equipo. Los 18 casos se obtuvieron en ModelSim y se verificaron contra los valores esperados; ninguna sugerencia se incorporó sin compilarla y simularla.</p>
+    </div>
+  </section>
+
+  <section class="section" id="reproducir" aria-labelledby="reproducir-title">
+    <div class="section-head">
+      <p class="eyebrow">Guía</p>
+      <h2 id="reproducir-title">Reproducir las simulaciones</h2>
+      <p class="lead">Pasos para correr los tres testbenches en ModelSim y obtener las líneas PASS/FAIL y las formas de onda.</p>
+    </div>
+
+    <div class="kv">
+      <dt>Simulador</dt><dd>ModelSim · edición Altera Starter FPGA Edition 2025.2</dd>
+      <dt>Lenguaje</dt><dd>Verilog (estilo Verilog-2001)</dd>
+      <dt>Dependencias</dt><dd>Ninguna adicional</dd>
+      <dt>Sistema</dt><dd>Linux x86_64 (corridas del 26 de noviembre de 2026)</dd>
+    </div>
+
+    <p>Primero, clonar el repositorio del proyecto:</p>
+    <div class="code">
+      <pre><code>git clone https://github.com/404-Nombre-No-Encontrado/Proyecto_final.git
+cd Proyecto_final</code></pre>
+    </div>
+
+    <ol>
+      <li>Abrir ModelSim y cambiar el directorio de trabajo a la raíz del repositorio (<code>File &gt; Change Directory</code>). Las rutas de los <code>.hex</code> son relativas a ella.</li>
+      <li>En la consola, elegir el testbench y correr el script:</li>
+    </ol>
+    <div class="code">
+      <pre><code>set tb tb_formato_R
+do sim/correr.do</code></pre>
+    </div>
+    <p>Repetir con <code>tb_formato_I</code> y <code>tb_saltos</code>:</p>
+    <div class="code">
+      <pre><code>set tb tb_formato_I
+do sim/correr.do
+
+set tb tb_saltos
+do sim/correr.do</code></pre>
+    </div>
+    <ol start="3">
+      <li>En la consola aparece una línea <code>PASS</code> o <code>FAIL</code> por cada comprobación y un resumen al final. Las formas de onda quedan en la ventana <i>Wave</i>. El testbench termina con <code>$stop</code>, así que la simulación queda pausada y las ondas se pueden revisar.</li>
+    </ol>
+    <p>Modo consola (sin ventanas):</p>
+    <div class="code">
+      <pre><code>vsim -c -do "set tb tb_formato_R; do sim/correr.do; quit -f"</code></pre>
+    </div>
+    <p>Cada caso se ejecuta desde el estado inicial documentado (<code>mem/regs_init.hex</code> y <code>mem/dmem_init.hex</code>), por lo que se pueden repetir las veces que se quiera.</p>
+  </section>
+
+  <section class="section" id="referencias" aria-labelledby="referencias-title">
+    <div class="section-head">
+      <p class="eyebrow">Fuentes</p>
+      <h2 id="referencias-title">Referencias</h2>
+    </div>
+    <ul>
+      <li>D. A. Patterson y J. L. Hennessy, <em>Computer Organization and Design, The Hardware/Software Interface</em>, 5.ª edición, capítulo 4.</li>
+      <li>Material del curso de Arquitectura de Computadoras (diagrama del datapath monociclo, diapositiva 17).</li>
+      <li>IEEE Std 1364-2001, <em>IEEE Standard for Verilog Hardware Description Language</em>.</li>
+    </ul>
+  </section>
+
+  <section class="section" id="repositorio" aria-labelledby="repositorio-title">
+    <div class="section-head">
+      <p class="eyebrow">Código</p>
+      <h2 id="repositorio-title">Repositorio</h2>
+      <p class="lead">El código Verilog, los testbenches, los archivos <code>.hex</code> y el README con los pasos para reproducir viven en el repositorio del equipo.</p>
+    </div>
+    <div class="repo-card">
+      <div>
+        <p><b>Enlace del repositorio del proyecto</b></p>
+        <p><a href="https://github.com/404-Nombre-No-Encontrado/Proyecto_final" target="_blank" rel="noopener"><code>https://github.com/404-Nombre-No-Encontrado/Proyecto_final</code></a></p>
+        <p class="small muted">Código Verilog, testbenches, memorias <code>.hex</code>, scripts de simulación y documentación.</p>
+        <p class="small">Sitio publicado: <a href="https://mips-monociclo.vercel.app" target="_blank" rel="noopener"><code>mips-monociclo.vercel.app</code></a></p>
+      </div>
+      <a class="btn" href="https://github.com/404-Nombre-No-Encontrado/Proyecto_final" target="_blank" rel="noopener">Abrir repositorio</a>
+    </div>
+    <div class="code">
+      <pre><code>git clone https://github.com/404-Nombre-No-Encontrado/Proyecto_final.git</code></pre>
+    </div>
+    <div class="note">
+      <p>El repositorio debe ser accesible para el profesor. Si se mantiene privado, hay que darle acceso antes de la entrega.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="foot-inner">
+    <span>Proyecto final de Arquitectura de Computadoras / Informática / 2026B</span>
+    <span>Datapath monociclo MIPS de 32 bits · Verilog + ModelSim</span>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Vista ampliada de la captura">
+  <div class="lightbox-inner">
+    <form method="dialog" style="align-self:flex-end;margin:0">
+      <button class="lb-close" type="submit" aria-label="Cerrar vista ampliada">×</button>
+    </form>
+    <img id="lightboxImg" alt="">
+    <p id="lightboxCap"></p>
+  </div>
+</dialog>
+
+</body>
+</html>
