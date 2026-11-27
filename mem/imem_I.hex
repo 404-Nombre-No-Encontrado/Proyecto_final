@@ -1,0 +1,11 @@
+// imem_I.hex : programa de prueba del formato I (PC = 4 * caso)
+// una instruccion por caso de prueba (codigo maquina en hex)
+
+20880064 // PC=0x00000000  I1: addi $t0,$a0,100
+2089FFE2 // PC=0x00000004  I2: addi $t1,$a0,-30
+28AAFFFB // PC=0x00000008  I3: slti $t2,$a1,-5
+28CB0005 // PC=0x0000000C  I4: slti $t3,$a2,5
+32CC8001 // PC=0x00000010  I5: andi $t4,$s6,0x8001
+36ED8000 // PC=0x00000014  I6: ori $t5,$s7,0x8000
+8F0E0008 // PC=0x00000018  I7: lw $t6,8($t8)
+AF3AFFFC // PC=0x0000001C  I8: sw $k0,-4($t9)
