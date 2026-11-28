@@ -1,0 +1,9 @@
+// imem_saltos.hex : beq y j (cada instruccion en el indice PC[7:2])
+// una instruccion por caso de prueba (codigo maquina en hex)
+
+@08
+1043FFFD // PC=0x00000020  B1: beq $v0,$v1,-3
+@0C
+12110002 // PC=0x00000030  B2: beq $s0,$s1,2
+@02
+08000010 // PC=0x10000008  J1: j 0x0000010
