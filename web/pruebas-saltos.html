@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pruebas beq y j - Datapath MIPS monociclo</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top"><nav><a href="index.html">Inicio</a> <a href="datapath.html">Datapath y controles</a> <a href="instrucciones.html">Instrucciones</a> <a href="pruebas-r.html">Pruebas R</a> <a href="pruebas-i.html">Pruebas I</a> <a href="pruebas-saltos.html" class=act>Pruebas beq y j</a> <a href="problemas.html">Problemas y soluciones</a> <a href="integrante-1.html">Estudiante 1</a> <a href="integrante-2.html">Estudiante 2</a> <a href="integrante-3.html">Estudiante 3</a></nav></header>
+<main>
+
+<h1>Pruebas de beq y j</h1>
+<p class="sub">Tres casos: <code>beq</code> tomado, <code>beq</code> no tomado y <code>j</code>. Testbench: <code>tb/tb_saltos.v</code>, programa: <code>mem/imem_saltos.hex</code>.</p>
+<p class="nota">Controles en el orden <code>RegDst ALUSrc MemtoReg RegWrite | MemRead MemWrite Branch Jump | ExtOp ALUOp[2:0]</code>. Los valores "observados" salen de la consola de ModelSim al correr el testbench (líneas PASS/FAIL).</p>
+<div class="tw"><table><tr><th>ID</th><th>Instrucción</th><th>Código máquina</th><th>PC y estado inicial</th><th>Controles esperados</th><th>Valores esperados</th><th>Observado</th><th>Resultado</th></tr>
+<tr><td>B1</td><td class=mono>beq $v0,$v1,-3<br><small>beq tomado, desplazamiento negativo</small></td><td class=mono>0x1043FFFD</td><td>PC = 0x00000020<br>$v0 = 7, $v1 = 7</td><td class=mono>0000_0010_1001</td><td class=mono>ALU resultado ($v0-$v1) = 0x00000000<br>Zero = 0x00000001<br>PC siguiente (PC+4+4*(-3)) = 0x00000018<br><small>beq tomado: PC = 0x20 + 4 + 4*(-3) = 0x18</small></td><td><span class="pend">completar tras simular</span></td><td><span class="pend">completar tras simular</span></td></tr>
+<tr><td>B2</td><td class=mono>beq $s0,$s1,2<br><small>beq no tomado</small></td><td class=mono>0x12110002</td><td>PC = 0x00000030<br>$s0 = 10, $s1 = 20</td><td class=mono>0000_0010_1001</td><td class=mono>ALU resultado ($s0-$s1) = 0xFFFFFFF6<br>Zero = 0x00000000<br>PC siguiente (PC+4) = 0x00000034<br><small>beq no tomado: PC = 0x30 + 4 = 0x34</small></td><td><span class="pend">completar tras simular</span></td><td><span class="pend">completar tras simular</span></td></tr>
+<tr><td>J1</td><td class=mono>j 0x0000010<br><small>salto j con bits superiores de PC+4 distintos de cero</small></td><td class=mono>0x08000010</td><td>PC = 0x10000008<br>$zero = 0 (sin registros involucrados)</td><td class=mono>0000_0001_0000</td><td class=mono>PC siguiente (j) = 0x10000040<br><small>PC = {0x1, 0x0000010, 2&#x27;b00} = 0x10000040</small></td><td><span class="pend">completar tras simular</span></td><td><span class="pend">completar tras simular</span></td></tr>
+</table></div>
+
+<h2>Recorrido completo del formato J: caso J1 (<code>j 0x0000010</code>)</h2>
+<p>Se coloca el PC en <code>0x10000008</code> para que los 4 bits superiores de PC+4 (<code>0x1</code>) no sean cero y se vea la concatenación.</p>
+<figure><img src="img/onda_J1_j.png" alt="Forma de onda del recorrido de j (caso J1)"><figcaption>Forma de onda del recorrido de j (caso J1)</figcaption></figure>
+<p><b>Qué se debe ver en la onda:</b></p>
+<ul>
+<li><code>instr = 08000010</code>, <code>opcode = 000010</code>.</li>
+<li>Controles: solo <code>Jump = 1</code>; <code>RegWrite</code>, <code>MemWrite</code> y <code>Branch</code> en 0 (no cambia ningún registro ni memoria).</li>
+<li><code>pc_mas4 = 1000000C</code>; el destino es <code>{1, 0000010, 00} = 10000040</code> y <code>pc_sig</code> toma ese valor porque <code>Jump = 1</code>.</li>
+<li>En el flanco de subida <code>pc</code> pasa de <code>10000008</code> a <code>10000040</code>.</li>
+</ul>
+<p><b>Esperado vs obtenido:</b> <span class="pend">completar tras simular</span></p>
+
+<h2>Caso B1 (<code>beq</code> tomado)</h2>
+<figure><img src="img/onda_B1_beq.png" alt="Forma de onda de beq tomado (caso B1)"><figcaption>Forma de onda de beq tomado (caso B1)</figcaption></figure>
+<ul>
+<li><code>Branch = 1</code>, <code>ALUOp = 001</code> (resta), <code>ALUCtl = 0110</code>; <code>$v0 - $v1 = 0</code> por lo tanto <code>Zero = 1</code>.</li>
+<li><code>inm_ext = FFFFFFFD</code>, desplazado 2: <code>FFFFFFF4</code>; destino = <code>00000024 + FFFFFFF4 = 00000018</code>.</li>
+<li>Como <code>Branch AND Zero = 1</code>, <code>pc_sig = 00000018</code> y el PC cambia en el flanco.</li>
+</ul>
+<p><b>Esperado vs obtenido:</b> <span class="pend">completar tras simular</span></p>
+
+<h2>Forma de onda de todas las pruebas</h2>
+<figure><img src="img/onda_saltos_completo.png" alt="Simulación completa de tb_saltos"><figcaption>Simulación completa de tb_saltos</figcaption></figure>
+
+</main>
+<footer>Proyecto final de Arquitectura de Computadoras - Informática - 2026B</footer>
+</body>
+</html>
